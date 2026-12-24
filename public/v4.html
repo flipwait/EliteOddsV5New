@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EliteOdds 4.4</title>
+<style>
+:root{--bg:#070b13;--panel:#0d1522;--panel2:#111d2d;--line:#1e3045;--muted:#8ea2bb;--text:#edf4ff;--green:#39d6a1;--blue:#65a9ff;--gold:#f5c66b;--red:#ff7b86}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 70% -20%,#142d48 0%,transparent 65%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{padding:26px 16px;border-right:1px solid var(--line);background:#09111c}.brand{font-weight:900;font-size:20px;letter-spacing:.5px;padding:4px 12px 28px}.brand span{color:var(--green)}.nav{display:grid;gap:6px}.nav a{color:var(--muted);text-decoration:none;padding:11px 13px;border-radius:10px}.nav a.active,.nav a:hover{background:#142438;color:white}.nav small{display:block;color:#60758d;text-transform:uppercase;letter-spacing:1.4px;margin:22px 12px 7px;font-size:10px}.side-note{margin:28px 8px;padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+main{padding:30px;max-width:1600px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.h1{font-size:30px;font-weight:850;letter-spacing:-1px;margin:3px 0}.sub{color:var(--muted)}.status{border:1px solid #245443;background:#0d261f;color:#8ff0c7;padding:8px 12px;border-radius:999px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat,.panel{background:linear-gradient(145deg,rgba(17,29,45,.96),rgba(11,19,31,.96));border:1px solid var(--line);border-radius:16px}.stat{padding:17px}.stat label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin-top:8px}.stat small{color:#6f879f}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:15px}.panel{padding:19px;margin-bottom:15px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted)}.tag{font-size:10px;padding:4px 8px;border-radius:999px;background:#172b40;color:#9dcaff}.market{padding:13px 0;border-top:1px solid #1b2a3d;display:flex;justify-content:space-between;gap:12px}.market:first-of-type{border-top:0}.market-title{font-weight:700}.market-meta{color:var(--muted);font-size:12px;margin-top:3px}.price{font-weight:800;color:var(--green);white-space:nowrap}.empty{padding:22px;color:var(--muted);text-align:center;border:1px dashed #2a3e55;border-radius:12px}
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.feature{background:#0a1421;border:1px solid #1b2c40;padding:13px;border-radius:12px}.feature b{display:block;margin-bottom:3px}.feature p{margin:0;color:var(--muted);font-size:12px}.foot{color:#6f8299;font-size:11px;margin:20px 0}.btn{background:#16334b;color:#d9edff;border:1px solid #285171;border-radius:9px;padding:8px 12px;cursor:pointer}.btn:hover{background:#1d4564}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#172b40;color:#9dcaff;font-size:10px}.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tier{border:1px solid #263b52;border-radius:12px;padding:14px;background:#0a1421}.tier h3{margin:0 0 6px}.tier p,.tier li{font-size:12px;color:var(--muted)}.tier ul{padding-left:18px}.warning{color:#f5c66b}.good{color:#39d6a1}
+@media(max-width:950px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:12px 16px}.brand{padding:4px 8px 10px}.nav{display:flex;overflow:auto}.nav small,.side-note{display:none}main{padding:20px}.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:520px){main{padding:15px}.top{align-items:flex-start;flex-direction:column}.h1{font-size:25px}.grid{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.features{grid-template-columns:1fr}.tier-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand">ELITE<span>ODDS</span> <small style="font-size:10px;color:#7288a2">4.4</small></div>
+  <nav class="nav">
+    <small>Workspace</small>
+    <a class="active" href="#overview">◫ &nbsp; Overview</a><a href="#markets">◈ &nbsp; Markets & Games</a><a href="#models">⌁ &nbsp; Model Lab</a><a href="#tracker">▤ &nbsp; Prediction Tracker</a>
+    <small>Intelligence</small><a href="#data">◎ &nbsp; Data Sources</a><a href="#alerts">↗ &nbsp; Smart Alerts</a><a href="#membership">◇ &nbsp; Membership</a><a href="/demo.html">▣ &nbsp; Tier Demo</a><a href="/picks-demo.html">✦ &nbsp; Pick Center Demo</a><a href="/analytics.html">▤ &nbsp; Analytics & Model Health</a><a href="#method">✧ &nbsp; Methodology</a>
+  </nav>
+  <div class="side-note"><b style="color:#dce9f7">Research first</b><br>Independent analysis, transparent probabilities and measured historical performance. No guaranteed outcomes.</div>
+</aside>
+<main id="overview">
+  <div class="top"><div><div class="eyebrow">Prediction market intelligence</div><div class="h1">Good evening. Let's find the signal.</div><div class="sub">Your sports and Polymarket US research workspace.</div></div><div class="status">● &nbsp; Read-only data mode</div></div>
+  <div class="grid">
+    <div class="stat"><label>Markets & events</label><strong id="stat-events">—</strong><small>Returned by connected feed</small></div>
+    <div class="stat"><label>Live events</label><strong id="stat-live">—</strong><small>Current event status</small></div>
+    <div class="stat"><label>Markets with props</label><strong id="stat-props">—</strong><small>Where prop data is available</small></div>
+    <div class="stat"><label>Feed status</label><strong id="stat-status" style="font-size:19px">Checking…</strong><small id="updated">Waiting for first refresh</small></div>
+  </div>
+  <div class="layout">
+    <section>
+      <div class="panel" id="markets"><div class="panel-head"><h2>Markets & upcoming games</h2><button class="btn" onclick="loadData()">Refresh data</button></div><div id="market-list"><div class="empty">Connecting to the existing Polymarket US feed…</div></div></div>
+      <div class="panel" id="models"><div class="panel-head"><h2>EliteOdds model lab</h2><span class="tag">NBA · NFL · NHL · Props</span></div>
+        <p class="muted">The new prediction endpoint is available for transparent game-rating and player-prop calculations. Predictions require valid inputs and sufficient historical samples.</p>
+        <div class="features">
+          <div class="feature"><b>NBA game model</b><p>Rating-based win probabilities with optional rest, pace and injury adjustments.</p></div>
+          <div class="feature"><b>NFL game model</b><p>Rating-based win probabilities with optional quarterback and injury adjustments.</p></div><div class="feature"><b>NHL game model</b><p>Rating-based win probabilities with optional goalie, special-teams and injury adjustments.</p></div>
+          <div class="feature"><b>NBA & NFL player props</b><p>Historical game-log projections, season-average shrinkage and transparent adjustments.</p></div>
+          <div class="feature"><b>Validation before trust</b><p>Every saved prediction can be settled and measured using win rate and Brier score.</p></div>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="panel" id="data"><div class="panel-head"><h2>Data coverage</h2><span class="tag">Live connection</span></div>
+        <div class="market"><div><div class="market-title">Polymarket US</div><div class="market-meta">Public events, markets and available BBO data</div></div><span class="price">Connected via app</span></div>
+        <div class="market"><div><div class="market-title">ESPN sports data</div><div class="market-meta">Existing game and player-stat enrichment</div></div><span class="tag">Existing</span></div>
+        <div class="market"><div><div class="market-title">Player props</div><div class="market-meta">Existing projection module; being upgraded</div></div><span class="tag">Existing</span></div>
+        <div class="market"><div><div class="market-title">PostgreSQL history</div><div class="market-meta" id="db-status">Checking database configuration…</div></div><span class="tag" id="db-tag">Checking</span></div>
+      </div>
+      <div class="panel" id="tracker"><div class="panel-head"><h2>Prediction tracker</h2><button class="btn" onclick="loadAnalytics()">Refresh history</button></div><div class="features"><div class="feature"><b id="metric-settled">—</b><p>Settled predictions</p></div><div class="feature"><b id="metric-winrate">—</b><p>Recorded win rate</p></div><div class="feature"><b id="metric-brier">—</b><p>Brier score (lower is better)</p></div><div class="feature"><b id="metric-open">—</b><p>Recent open predictions</p></div></div><div id="prediction-history" class="empty">Checking saved prediction history…</div><p class="muted" id="backtest-note">Performance appears after predictions have been saved and settled. No results are invented.</p></div>
+      <div class="panel" id="alerts"><div class="panel-head"><h2>Smart market alerts</h2><button class="btn" onclick="loadIntelligence()">Refresh intelligence</button></div><div id="alert-list" class="empty">Market alerts appear after market snapshots have been collected.</div><div class="market"><div><div class="market-title">No-bet filter</div><div class="market-meta">Flags weak edges, stale data, wide spreads and low liquidity.</div></div><span class="pill">Enabled in model API</span></div><div class="market"><div><div class="market-title">Injury intelligence</div><div class="market-meta" id="injury-status">No external injury provider configured yet.</div></div><span class="pill">NBA · NFL</span></div></div>
+      <div class="panel" id="membership"><div class="panel-head"><h2>Membership blueprint</h2><span class="tag">Feature split · pricing TBD</span></div><div class="tier-grid"><div class="tier"><h3>Free</h3><p>Explore and build trust</p><ul><li>Basic dashboard and live scores</li><li>Limited daily predictions</li><li>Basic market prices</li><li>Public model methodology</li><li>Basic result tracking</li></ul></div><div class="tier"><h3>Pro</h3><p>For active researchers</p><ul><li>Expanded NBA/NFL predictions</li><li>Player props and model comparisons</li><li>Injury and lineup intelligence</li><li>Smart alerts and watchlists</li><li>Advanced historical analytics</li></ul></div><div class="tier"><h3>Elite</h3><p>For advanced analysis</p><ul><li>Full model lab and deeper filters</li><li>Advanced market/liquidity alerts</li><li>Custom dashboards and exports</li><li>Detailed backtesting tools</li><li>AI research assistant and priority features</li></ul></div></div><p class="muted">These are proposed entitlements only. Account authentication, payment processing and server-side subscription enforcement must be implemented before charging customers.</p></div>
+      <div class="panel" id="method"><h2>How to read a model signal</h2><p class="muted">Model probability is an estimate, not certainty. Compare it with a current executable price, account for spread, fees and liquidity, and review sample size and calibration before acting.</p></div>
+    </aside>
+  </div>
+  <div class="foot">EliteOdds 4.4 preview · Market information may be delayed or incomplete. This interface is for research and analytics, not an instruction to trade.</div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function pct(x){if(x==null||!Number.isFinite(Number(x)))return '—';let n=Number(x);if(n<=1)n*=100;return n.toFixed(1)+'%'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadData(){
+  $('stat-status').textContent='Loading…';
+  try{
+    const r=await fetch('/api/games?mode=all&marketType=all');
+    const j=await r.json();
+    if(!r.ok||!j.ok)throw new Error(j.error||'Feed request failed');
+    const games=Array.isArray(j.games)?j.games:[];
+    $('stat-events').textContent=games.length;
+    $('stat-live').textContent=games.filter(g=>g.live).length;
+    $('stat-props').textContent=games.filter(g=>(g.props||[]).length>0).length;
+    $('stat-status').textContent='Online';
+    $('updated').textContent='Updated '+new Date(j.updatedAt||Date.now()).toLocaleTimeString();
+    const rows=games.slice(0,12).map(g=>{
+      const title=g.title||g.name||[g.homeName,g.awayName].filter(Boolean).join(' vs ')||'Market event';
+      const props=Array.isArray(g.props)?g.props.length:0;
+      const markets=Array.isArray(g.markets)?g.markets.length:Number(g.marketCount||0);
+      const league=(g.league||'').toUpperCase();
+      return `<div class="market"><div><div class="market-title">${esc(title)}</div><div class="market-meta">${esc(league)} · ${g.live?'LIVE':'UPCOMING'} · ${markets} markets · ${props} props</div></div><div class="price">${g.live?'● LIVE':esc(g.rank||'Listed')}</div></div>`;
+    }).join('');
+    $('market-list').innerHTML=rows||'<div class="empty">No current events were returned by the feed. Try refreshing later.</div>';
+  }catch(e){
+    $('stat-status').textContent='Unavailable';
+    $('market-list').innerHTML='<div class="empty">Could not load live data: '+esc(e.message)+'. Check deployment logs and API availability.</div>';
+  }
+}
+async function loadAnalytics(){
+  try{
+    const [dbRes,metricRes,predRes]=await Promise.all([
+      fetch('/api/database-health'),fetch('/api/backtest'),fetch('/api/predictions?limit=8')
+    ]);
+    const db=await dbRes.json();
+    $('db-status').textContent=db.database&&db.database.connected?'Connected · durable storage active':(db.database&&db.database.configured?'Configured but connection failed':'Add DATABASE_URL and run the SQL migration');
+    $('db-tag').textContent=db.database&&db.database.connected?'Online':'Setup needed';
+    if(metricRes.ok){
+      const m=(await metricRes.json()).summary||{};
+      $('metric-settled').textContent=m.settled??'0';
+      $('metric-winrate').textContent=m.winRate==null?'—':(m.winRate*100).toFixed(1)+'%';
+      $('metric-brier').textContent=m.brierScore==null?'—':m.brierScore.toFixed(3);
+    }
+    if(predRes.ok){
+      const j=await predRes.json();
+      $('metric-open').textContent=j.predictions.filter(p=>p.outcome==null).length;
+      const rows=j.predictions.map(p=>`<div class="market"><div><div class="market-title">${esc((p.sport||'').toUpperCase())} · ${esc(p.marketType||p.model)}</div><div class="market-meta">${esc(p.subject||p.selection||'Prediction')} · ${new Date(p.generatedAt).toLocaleString()} · ${esc(p.dataQuality||'unverified')}</div></div><div class="price">${p.modelProbability==null?'—':(Number(p.modelProbability)*100).toFixed(1)+'%'}</div></div>`).join('');
+      $('prediction-history').innerHTML=rows||'<div class="empty">No saved predictions yet. Configure PostgreSQL and run a model prediction to begin tracking.</div>';
+    }else{
+      $('prediction-history').textContent='Prediction history requires PostgreSQL configuration and the initial migration.';
+    }
+  }catch(e){
+    $('db-status').textContent='Database status unavailable';
+    $('db-tag').textContent='Unavailable';
+    $('prediction-history').textContent='Could not load saved history.';
+  }
+}
+async function loadIntelligence(){
+  try{
+    const [a,d,i]=await Promise.all([fetch('/api/market-alerts'),fetch('/api/data-health'),fetch('/api/injuries?sport=nba')]);
+    const aj=await a.json(); const dj=await d.json(); const ij=await i.json();
+    $('alert-list').innerHTML=aj.ok&&aj.alerts.length?aj.alerts.slice(0,8).map(x=>`<div class="market"><div><div class="market-title">${esc(x.marketId)} · ${esc(x.direction)}</div><div class="market-meta">${esc(x.provider)} · ${esc(x.sport||'market')} · ${esc(x.priorAt||'')} → ${esc(x.currentAt||'')}</div></div><div class="price">${(Number(x.change)*100).toFixed(1)} pp</div></div>`).join(''):'<div class="empty">'+esc(aj.error||'No stored market movement crossed the alert threshold yet.')+'</div>';
+    $('injury-status').textContent=ij.configured?(ij.available?`${ij.injuries.length} NBA injury records received`:'Provider unavailable'):'Configure ELITEODDS_INJURY_FEED_URL to activate injury updates.';
+    if(dj.warnings&&dj.warnings.length)$('stat-status').title=dj.warnings.join(' ');
+  }catch(e){$('alert-list').textContent='Intelligence status unavailable.';}
+}
+loadData();
+loadAnalytics();
+loadIntelligence();
+</script>
+</body></html>

@@ -1,0 +1,47 @@
+'use strict';
+
+// Hobby-plan function consolidation: all legacy API routes are dispatched
+// through this single Vercel Serverless Function. The handlers remain separate
+// modules outside /api so Vercel does not count each one as another function.
+const handlers = {
+  'ai': require('../api-handlers/ai'),
+  'auth': require('../api-handlers/auth'),
+  'backtest': require('../api-handlers/backtest'),
+  'connections': require('../api-handlers/connections'),
+  'data-health': require('../api-handlers/data-health'),
+  'discord': require('../api-handlers/discord'),
+  'database-health': require('../api-handlers/database-health'),
+  'games': require('../api-handlers/games'),
+  'health': require('../api-handlers/health'),
+  'injuries': require('../api-handlers/injuries'),
+  'market-alerts': require('../api-handlers/market-alerts'),
+  'misc': require('../api-handlers/misc'),
+  'model-compare': require('../api-handlers/model-compare'),
+  'model-health': require('../api-handlers/model-health'),
+  'models': require('../api-handlers/models'),
+  'opportunities': require('../api-handlers/opportunities'),
+  'opportunity-history': require('../api-handlers/opportunity-history'),
+  'performance': require('../api-handlers/performance'),
+  'predictions': require('../api-handlers/predictions'),
+  'settle-prediction': require('../api-handlers/settle-prediction'),
+  'trade': require('../api-handlers/trade'),
+  'venues': require('../api-handlers/venues')
+};
+
+module.exports = async function handler(req, res) {
+  const raw = req.query && req.query.route;
+  const route = Array.isArray(raw) ? raw[0] : raw;
+  const name = String(route || '').replace(/^\/+|\/+$/g, '').split('/')[0];
+  const target = handlers[name];
+  if (!target) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(404).json({ ok: false, error: 'Unknown API endpoint.' });
+  }
+  try {
+    return await target(req, res);
+  } catch (error) {
+    console.error('API handler failed:', name, error && error.message);
+    if (res.headersSent) return;
+    return res.status(500).json({ ok: false, error: 'Internal server error.' });
+  }
+};

@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS discord_connections (
+ user_id UUID PRIMARY KEY REFERENCES eo_users(id) ON DELETE CASCADE,
+ webhook_ciphertext TEXT NOT NULL,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/v5.html"
+    },
+    {
+      "source": "/api/kalshi-games",
+      "destination": "/api/index?route=venues&v=kalshi"
+    },
+    {
+      "source": "/api/novig-games",
+      "destination": "/api/index?route=venues&v=novig"
+    },
+    {
+      "source": "/api/potd",
+      "destination": "/api/index?route=misc&action=potd"
+    },
+    {
+      "source": "/api/discord",
+      "destination": "/api/index?route=discord"
+    },
+    {
+      "source": "/api/combo",
+      "destination": "/api/index?route=misc&action=combo"
+    },
+    {
+      "source": "/api/feed",
+      "destination": "/api/index?route=misc&action=feed"
+    },
+    {
+      "source": "/api/placed",
+      "destination": "/api/index?route=misc&action=placed"
+    },
+    {
+      "source": "/api/settle-ml",
+      "destination": "/api/index?route=misc&action=settle-ml"
+    },
+    {
+      "source": "/api/tools",
+      "destination": "/api/index?route=misc&action=tools"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?route=:path*"
+    }
+  ]
+}

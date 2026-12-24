@@ -1,0 +1,15 @@
+{
+  "name": "eliteodds",
+  "private": true,
+  "version": "5.0.0",
+  "description": "EliteOdds V5 sports intelligence command center UI with consolidated Hobby API router and multi-user foundation",
+  "dependencies": {
+    "pg": "^8.16.3"
+  },
+  "scripts": {
+    "check": "node scripts/check.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
