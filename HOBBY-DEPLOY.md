@@ -40,3 +40,8 @@ A successful local check cannot guarantee Vercel's deployment succeeds; confirm 
 
 ## Discord integration (V5.0.1)
 Apply database migration `005_discord_connections.sql` after migrations 001–004. Configure `ELITEODDS_CREDENTIALS_KEY` as a 64-character hexadecimal key (32 random bytes). Each signed-in user can save their own Discord channel webhook from the Discord Integration page. Webhook URLs are encrypted server-side. Test-message delivery is supported. Automatic scan-to-Discord publishing is not enabled until the verified opportunity publisher is connected.
+
+
+## V5.1.1 live dashboard update
+
+The root URL `/` redirects to `/v5.html`. The home page loads read-only Polymarket US and Kalshi moneyline market data via `/api/games` and `/api/venues?v=kalshi`. Select NBA, NFL, NHL, CBB or CFB and use Refresh markets. No venue API keys are required for public read-only data. Automatic trading remains disabled.

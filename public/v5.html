@@ -33,38 +33,23 @@ button,input,select{font:inherit}.app{display:grid;grid-template-columns:236px 1
 <header class="top"><div style="display:flex;align-items:center;gap:12px"><button class="btn ghost mobilemenu" id="menu">☰</button><div><h1 id="topTitle">Sports Intelligence Command Center</h1><div class="sub">Real-time analytics · Proven models · Smarter decisions</div></div></div><div class="topright"><input class="search" placeholder="⌕ Search games, teams..."><span class="sub" id="date"></span><span>♧</span><div class="avatar">EO</div></div></header>
 <div class="content">
 <section class="page active" id="page-home">
- <div class="heading"><div><div class="eyebrow">Command overview</div><h2>Today's Intelligence</h2><div class="sub">A unified view of opportunities, markets, model health and execution.</div></div><span class="tag">DEMO DATA · NOT LIVE</span></div>
+ <div class="heading"><div><div class="eyebrow">Command overview</div><h2>Live Market Command Center</h2><div class="sub">Live public market data from Polymarket US and Kalshi. Market prices are provider data; model grades are not represented as verified picks.</div></div><span class="tag" id="liveOverallStatus">CONNECTING…</span></div>
  <div class="grid stats">
-  <div class="card"><div class="statlabel">Today's Opportunities <span class="teal">◈</span></div><div class="statval">24</div><div class="mini up">Illustrative count · all sports</div></div>
-  <div class="card"><div class="statlabel">A / ELITE Picks <span class="gold">★</span></div><div class="statval">12</div><div class="mini">Example grade distribution</div></div>
-  <div class="card"><div class="statlabel">B / GOOD Picks <span>☆</span></div><div class="statval">8</div><div class="mini">Example grade distribution</div></div>
-  <div class="card"><div class="statlabel">Tracked ROI <span class="teal">↗</span></div><div class="statval up">+8.7%</div><div class="mini">Illustrative historical metric</div></div>
-  <div class="card"><div class="statlabel">Market Feeds <span>◉</span></div><div class="statval">—</div><div class="mini gold">Connect and verify feeds</div></div>
+  <div class="card"><div class="statlabel">Polymarket US</div><div class="statval" id="polyStatus">—</div><div class="mini" id="polyMeta">Checking public feed</div></div>
+  <div class="card"><div class="statlabel">Kalshi</div><div class="statval" id="kalshiStatus">—</div><div class="mini" id="kalshiMeta">Checking public feed</div></div>
+  <div class="card"><div class="statlabel">Live market rows</div><div class="statval" id="marketRowCount">—</div><div class="mini">Returned by both feeds</div></div>
+  <div class="card"><div class="statlabel">League</div><div class="statval" id="selectedLeagueLabel">NBA</div><div class="mini">Choose a sport below</div></div>
+  <div class="card"><div class="statlabel">Last refreshed</div><div class="statval" id="lastRefresh" style="font-size:18px">—</div><div class="mini">Refresh manually or every 60 seconds</div></div>
+ </div>
+ <div class="card" style="margin-bottom:16px">
+  <div class="cardhead" style="flex-wrap:wrap"><div><h3>Live venue comparison</h3><div class="mini">Raw market prices from provider responses. No fabricated sample rows.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label for="liveLeague" class="mini">League</label><select id="liveLeague" style="background:#0a1a28;color:#fff;border:1px solid var(--line);border-radius:8px;padding:8px"><option value="nba">NBA</option><option value="nfl">NFL</option><option value="nhl">NHL</option><option value="cbb">CBB</option><option value="cfb">CFB</option></select><button class="btn" id="refreshLive">Refresh markets</button></div></div>
+  <div id="liveError" class="notice" style="display:none"></div>
+  <div class="tablewrap"><table><thead><tr><th>Matchup / Market</th><th>Venue</th><th>Yes / Side 1</th><th>No / Side 2</th><th>Start</th><th>Market link</th></tr></thead><tbody id="liveMarketRows"><tr><td colspan="6" class="muted">Loading live market data…</td></tr></tbody></table></div>
+  <div class="footerhint" id="liveDisclaimer">Loading feeds. Market prices are not betting recommendations. Model probabilities and grades require separate validation.</div>
  </div>
  <div class="grid cols-main">
-  <div class="card"><div class="cardhead"><h3>◈ Top Opportunities</h3><button class="btn small" data-goto="opportunities">Open Opportunity Center →</button></div>
-   <div class="tablewrap"><table><thead><tr><th>Sport / Matchup</th><th>Market</th><th>Market price</th><th>Model prob.</th><th>Edge</th><th>Grade</th><th>Smart Money</th><th>Detail</th></tr></thead><tbody>
-   <tr><td><span class="sport">NBA</span> · BOS @ NYK</td><td>Example spread</td><td>—</td><td>—</td><td>—</td><td><span class="tag elite">A / ELITE</span></td><td class="muted">Awaiting feed</td><td><button class="btn small" data-goto="opportunities">Inspect</button></td></tr>
-   <tr><td><span class="sport">NFL</span> · KC @ BUF</td><td>Example total</td><td>—</td><td>—</td><td>—</td><td><span class="tag good">B / GOOD</span></td><td class="muted">Awaiting feed</td><td><button class="btn small" data-goto="opportunities">Inspect</button></td></tr>
-   <tr><td><span class="sport">NHL</span> · EDM @ DAL</td><td>Example moneyline</td><td>—</td><td>—</td><td>—</td><td><span class="tag">REVIEW</span></td><td class="muted">Awaiting feed</td><td><button class="btn small" data-goto="opportunities">Inspect</button></td></tr>
-   <tr><td><span class="sport">CBB</span> · DUKE @ UNC</td><td>Example spread</td><td>—</td><td>—</td><td>—</td><td><span class="tag">NO BET</span></td><td class="muted">Awaiting feed</td><td><button class="btn small" data-goto="opportunities">Inspect</button></td></tr>
-   </tbody></table></div><div class="footerhint">Example rows demonstrate layout only; no picks are being recommended.</div>
-  </div>
-  <div class="rightstack">
-   <div class="card"><div class="cardhead"><h3>Live Game Center</h3><span class="tag">Feed not connected</span></div><div class="game"><div><div class="team">NBA · Boston vs New York</div><div class="tiny">Game status unavailable</div></div><b class="score">— : —</b></div><div class="game"><div><div class="team">NFL · Kansas City vs Buffalo</div><div class="tiny">Game status unavailable</div></div><b class="score">— : —</b></div><div class="game"><div><div class="team">NHL · Edmonton vs Dallas</div><div class="tiny">Game status unavailable</div></div><b class="score">— : —</b></div></div>
-   <div class="card"><div class="cardhead"><h3>Market Pulse</h3><span class="tag">Awaiting data</span></div><div class="listrow"><span>Total volume</span><b>—</b></div><div class="listrow"><span>Price movement</span><b>—</b></div><div class="listrow"><span>Order-book imbalance</span><b>—</b></div><div class="listrow"><span>Market depth</span><b>—</b></div></div>
-  </div>
- </div>
- <div class="grid lower">
-  <div class="card"><div class="cardhead"><h3>Smart Money Intelligence</h3><button class="btn small" data-goto="smart">Details →</button></div><div class="metric teal">—</div><div class="mini">Volume / liquidity signals populate after market feed connection.</div><svg class="chart" viewBox="0 0 300 115"><path d="M0 95 H300" stroke="#1b3449"/><path d="M0 82 L40 78 L75 84 L110 58 L145 68 L180 42 L215 50 L250 27 L300 35" fill="none" stroke="#20e0d0" stroke-width="2"/></svg></div>
-  <div class="card"><div class="cardhead"><h3>Performance Transparency</h3><button class="btn small" data-goto="performance">Details →</button></div><div class="metric">—</div><div class="mini">ROI · win rate · CLV · immutable pick log</div><div class="listrow"><span>A / ELITE record</span><b>Not yet calculated</b></div><div class="listrow"><span>B / GOOD record</span><b>Not yet calculated</b></div></div>
-  <div class="card"><div class="cardhead"><h3>Model Health</h3><button class="btn small" data-goto="health">Details →</button></div><div class="metric gold">Not measured</div><div class="mini">Calibration, Brier score, drift and feed status.</div><div class="listrow"><span>Data feeds</span><b class="gold">Unverified</b></div><div class="listrow"><span>Injuries / lineups</span><b class="gold">Unverified</b></div></div>
-  <div class="card"><div class="cardhead"><h3>Auto Execution</h3><button class="btn small" data-goto="execution">Configure →</button></div><div class="metric red">OFF</div><div class="mini">Polymarket US · Kalshi</div><div class="listrow"><span>Execution mode</span><b>Paper only</b></div><div class="listrow"><span>Live orders</span><b class="red">Disabled</b></div></div>
- </div>
- <div class="grid why">
-  <div class="card"><div class="cardhead"><h3>Opportunity Lifecycle</h3><button class="btn small" data-goto="lifecycle">View history →</button></div><div class="listrow"><span>Price / grade changes</span><b>Track every change</b></div><div class="listrow"><span>Expired opportunities</span><b>Retain history</b></div><div class="listrow"><span>Outcomes</span><b>Win / loss / push / void</b></div></div>
-  <div class="card"><div class="cardhead"><h3>Why This Pick?</h3><span class="tag">Explainability</span></div><div class="explain"><div><span class="check">✓</span> Matchup and statistical support</div><div><span class="check">✓</span> Model probability and price edge</div><div><span class="check">✓</span> Market quality and liquidity</div><div><span class="check">✓</span> Data freshness and injury checks</div><div><span class="check">✓</span> Smart Money: confirms / conflicts / neutral</div></div><div class="footerhint">Each qualifying opportunity will show its own evidence and grade breakdown.</div></div>
-  <div class="card"><div class="cardhead"><h3>Key Alerts</h3><button class="btn small" data-goto="alerts">All alerts →</button></div><div class="alert">● Feed connection needed</div><div class="alert">● Model calibration pending</div><div class="alert">● Live execution disabled</div></div>
+  <div class="card"><h3>What this dashboard currently verifies</h3><div class="listrow"><span>Polymarket US public market feed</span><b id="polyCheck">Pending</b></div><div class="listrow"><span>Kalshi public market feed</span><b id="kalshiCheck">Pending</b></div><div class="listrow"><span>Automatic execution</span><b class="red">Disabled</b></div><div class="listrow"><span>Historical performance</span><b>Not populated yet</b></div><p class="mini">A live market feed is not the same as a verified prediction. No pick is labeled A / ELITE or B / GOOD solely because a market is available.</p></div>
+  <div class="card"><h3>Next integration steps</h3><div class="listrow"><span>Game markets</span><b class="up">Live feed display</b></div><div class="listrow"><span>Player props</span><b>Coverage-dependent</b></div><div class="listrow"><span>Model validation</span><b>Pending backtesting</b></div><div class="listrow"><span>Smart Money</span><b>Requires activity / depth data</b></div><div class="listrow"><span>Trading</span><b class="red">Not enabled</b></div></div>
  </div>
 </section>
 <section class="page" id="page-opportunities">
@@ -107,4 +92,72 @@ async function loadDiscordStatus(){try{const r=await fetch('/api/discord',{crede
 document.getElementById('discordSave').addEventListener('click',()=>discordAction('save'));document.getElementById('discordTest').addEventListener('click',()=>discordAction('test'));document.getElementById('discordRemove').addEventListener('click',async()=>{if(!confirm('Disconnect your Discord channel?'))return;try{const r=await fetch('/api/discord',{method:'DELETE',credentials:'same-origin'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');document.getElementById('discordMessage').textContent='Discord disconnected.';loadDiscordStatus();}catch(e){document.getElementById('discordMessage').textContent=e.message;}});loadDiscordStatus();
 document.getElementById('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const sf=document.getElementById('sportFilter'),gf=document.getElementById('gradeFilter');function filter(){document.querySelectorAll('#oppTable tbody tr').forEach(r=>{r.style.display=(sf.value==='all'||r.dataset.sport===sf.value)&&(gf.value==='all'||r.dataset.grade===gf.value)?'':'none'})}sf.addEventListener('change',filter);gf.addEventListener('change',filter);
+
+async function loadLiveMarkets(){
+ const league=document.getElementById('liveLeague').value;
+ const rows=document.getElementById('liveMarketRows');
+ const err=document.getElementById('liveError');
+ const refresh=document.getElementById('refreshLive');
+ document.getElementById('selectedLeagueLabel').textContent=league.toUpperCase();
+ err.style.display='none'; refresh.disabled=true; refresh.textContent='Loading…';
+ rows.innerHTML='<tr><td colspan="6" class="muted">Fetching live provider data…</td></tr>';
+ const qs='league='+encodeURIComponent(league)+'&limit=20&marketType=moneyline';
+ const jobs=[
+  fetch('/api/games?'+qs,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||d.ok===false)throw new Error(d.error||'Polymarket request failed');return d;}),
+  fetch('/api/venues?v=kalshi&'+qs,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||d.ok===false)throw new Error(d.error||'Kalshi request failed');return d;})
+ ];
+ const results=await Promise.allSettled(jobs);
+ const feeds=[
+  {name:'Polymarket US',data:results[0].status==='fulfilled'?results[0].value:null,error:results[0].status==='rejected'?results[0].reason.message:null},
+  {name:'Kalshi',data:results[1].status==='fulfilled'?results[1].value:null,error:results[1].status==='rejected'?results[1].reason.message:null}
+ ];
+ function fmtPrice(side){
+  if(!side)return '—';
+  let p=side.price!=null?Number(side.price):side.pct!=null?Number(side.pct)/100:null;
+  if(p==null||!Number.isFinite(p))return side.name||'—';
+  if(p>1&&p<=100)p/=100;
+  return Math.round(p*1000)/10+'¢';
+ }
+ function dateText(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString();}
+ const all=[];
+ feeds.forEach(f=>{
+  const data=f.data;
+  const games=data&&(Array.isArray(data.games)?data.games:Array.isArray(data.events)?data.events:[]);
+  const ok=!!data;
+  const status=document.getElementById(f.name==='Kalshi'?'kalshiStatus':'polyStatus');
+  const meta=document.getElementById(f.name==='Kalshi'?'kalshiMeta':'polyMeta');
+  const check=document.getElementById(f.name==='Kalshi'?'kalshiCheck':'polyCheck');
+  status.textContent=ok?'LIVE':'ERROR';status.className='statval '+(ok?'up':'red');
+  meta.textContent=ok?(games.length+' market events returned'):(f.error||'Feed unavailable');
+  check.textContent=ok?'Responding':'Unavailable';check.className=ok?'up':'red';
+  games.forEach(g=>{
+   const sides=Array.isArray(g.sides)?g.sides:[];
+   const side1=sides[0]||{};
+   const side2=sides[1]||{};
+   const title=g.eventTitle||g.title||g.name||'Untitled event';
+   const market=g.marketType||g.market_type||'market';
+   const url=g.marketUrl||g.url||g.market_url||'';
+   all.push({title,market,venue:f.name,side1:fmtPrice(side1),side2:fmtPrice(side2),side1name:side1.name||'Yes',side2name:side2.name||'No',start:g.startTime||g.start_time||g.startDate||null,url});
+  });
+ });
+ document.getElementById('polyCheck').textContent=feeds[0].data?'Responding':'Unavailable';
+ document.getElementById('kalshiCheck').textContent=feeds[1].data?'Responding':'Unavailable';
+ document.getElementById('liveOverallStatus').textContent=feeds.every(f=>f.data)?'BOTH FEEDS LIVE':feeds.some(f=>f.data)?'PARTIAL FEED':'FEEDS UNAVAILABLE';
+ document.getElementById('marketRowCount').textContent=all.length;
+ document.getElementById('lastRefresh').textContent=new Date().toLocaleTimeString();
+ if(!all.length){
+  rows.innerHTML='<tr><td colspan="6" class="muted">No markets were returned for '+league.toUpperCase()+'. Try another league or refresh.</td></tr>';
+ }else{
+  rows.innerHTML=all.slice(0,100).map(x=>'<tr><td><strong>'+escapeLive(x.title)+'</strong><div class="mini">'+escapeLive(x.market)+'</div></td><td>'+escapeLive(x.venue)+'</td><td>'+escapeLive(x.side1name)+': <strong>'+escapeLive(x.side1)+'</strong></td><td>'+escapeLive(x.side2name)+': <strong>'+escapeLive(x.side2)+'</strong></td><td>'+escapeLive(dateText(x.start))+'</td><td>'+(x.url?'<a href="'+escapeLive(x.url)+'" target="_blank" rel="noopener" style="color:#20e0d0">Open market ↗</a>':'—')+'</td></tr>').join('');
+ }
+ const failures=feeds.filter(f=>f.error);
+ if(failures.length){err.style.display='block';err.textContent=failures.map(f=>f.name+': '+f.error).join(' · ');}
+ document.getElementById('liveDisclaimer').textContent='Provider responses are displayed as received. Prices are not recommendations; any model fields require independent validation. Auto execution remains disabled.';
+ refresh.disabled=false;refresh.textContent='Refresh markets';
+}
+function escapeLive(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('refreshLive').addEventListener('click',loadLiveMarkets);
+document.getElementById('liveLeague').addEventListener('change',loadLiveMarkets);
+loadLiveMarkets();
+setInterval(loadLiveMarkets,60000);
 </script></body></html>
