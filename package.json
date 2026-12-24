@@ -1,8 +1,8 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.1.3",
-  "description": "EliteOdds V5.1.3 analytics pages connected to existing read-only API endpoints",
+  "version": "5.2.0",
+  "description": "EliteOdds V5.2 prediction evaluation and locked execution foundation",
   "dependencies": {
     "pg": "^8.16.3"
   },
