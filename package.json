@@ -1,8 +1,8 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.1.2",
-  "description": "EliteOdds V5.1.1 live market dashboard for Polymarket US and Kalshi; Vercel Hobby-compatible",
+  "version": "5.1.3",
+  "description": "EliteOdds V5.1.3 analytics pages connected to existing read-only API endpoints",
   "dependencies": {
     "pg": "^8.16.3"
   },
