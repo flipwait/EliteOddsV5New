@@ -1,13 +1,13 @@
 'use strict';
 
 const { predictProp, predictGame } = require('../lib/modelEngine');
-const { predictNbaGame, predictNflGame, predictNhlGame, predictSportProp } = require('../lib/sportModels');
+const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictCfbGame, predictSportProp } = require('../lib/sportModels');
 const { savePrediction } = require('../lib/db');
 const { assessSignal } = require('../lib/intelligence');
 
 function probabilityFor(type, prediction, body) {
   if (!prediction || !prediction.available) return null;
-  if (type === 'game' || type === 'nba-game' || type === 'nfl-game' || type === 'nhl-game') {
+  if (type === 'game' || type === 'nba-game' || type === 'nfl-game' || type === 'nhl-game' || type === 'cbb-game' || type === 'cfb-game') {
     return String(body.selection || 'home').toLowerCase().includes('away')
       ? prediction.awayWinProbability : prediction.homeWinProbability;
   }
@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
       prediction = predictNbaGame(body);
     } else if (type === 'nfl-game') {
       prediction = predictNflGame(body);
-    } else if (type === 'nhl-game') {
+    } else if (type === 'nhl-game' || type === 'cbb-game' || type === 'cfb-game') {
       prediction = predictNhlGame(body);
     } else {
       return res.status(400).json({ ok: false, error: 'type must be prop, game, nba-game, nfl-game, nhl-game, nba-prop, nfl-prop or nhl-prop.' });

@@ -3,7 +3,7 @@ const { query, savePrediction } = require('../lib/db');
 const { getUser } = require('../lib/auth');
 const { assessSignal } = require('../lib/intelligence');
 const { predictProp, predictGame } = require('../lib/modelEngine');
-const { predictNbaGame, predictNflGame, predictNhlGame, predictSportProp } = require('../lib/sportModels');
+const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictCfbGame, predictSportProp } = require('../lib/sportModels');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const num=(v)=>v==null||v===''?null:(Number.isFinite(Number(v))?Number(v):null);
 function evaluate(b,prediction){
@@ -49,6 +49,8 @@ module.exports=async function(req,res){
   else if(type==='nba-game')prediction=predictNbaGame(b);
   else if(type==='nfl-game')prediction=predictNflGame(b);
   else if(type==='nhl-game')prediction=predictNhlGame(b);
+  else if(type==='cbb-game')prediction=predictCbbGame(b);
+  else if(type==='cfb-game')prediction=predictCfbGame(b);
   else if(type==='game')prediction=predictGame(b);
   else if(['nba-prop','nfl-prop','nhl-prop'].includes(type))prediction=predictSportProp(type.slice(0,3),b);
   const result=evaluate(b,prediction);
