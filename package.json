@@ -1,8 +1,8 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.2.0",
-  "description": "EliteOdds V5.2 prediction evaluation and locked execution foundation",
+  "version": "5.2.3",
+  "description": "EliteOdds college sports data ingestion foundation and model enrichment",
   "dependencies": {
     "pg": "^8.16.3"
   },

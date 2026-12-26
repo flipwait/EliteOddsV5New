@@ -8,6 +8,7 @@ const handlers = {
   'auth': require('../api-handlers/auth'),
   'backtest': require('../api-handlers/backtest'),
   'connections': require('../api-handlers/connections'),
+  'college-data': require('../api-handlers/college-data'),
   'data-health': require('../api-handlers/data-health'),
   'discord': require('../api-handlers/discord'),
   'database-health': require('../api-handlers/database-health'),
