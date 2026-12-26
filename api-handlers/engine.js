@@ -6,7 +6,32 @@ const { predictProp, predictGame } = require('../lib/modelEngine');
 const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictCfbGame, predictSportProp } = require('../lib/sportModels');
 const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
 const { findMatchOdds } = require('../lib/oddsMatch');
+const ENGINE_VERSION = '5.6.1';
+const BUILD_ID = 'v5.6.1-college-body-normalization-20261226';
+const BUILD_DATE = '2026-12-26';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function normalizeRequestBody(req) {
+ let body = req && req.body;
+ if (typeof body === 'string') {
+  try { body = JSON.parse(body); } catch (_) { return {}; }
+ }
+ if (Buffer.isBuffer(body)) {
+  try { body = JSON.parse(body.toString('utf8')); } catch (_) { return {}; }
+ }
+ if (!body || typeof body !== 'object' || Array.isArray(body)) return {};
+ // Some HTTP clients/proxies wrap the submitted JSON in a common envelope.
+ for (const key of ['body','data','payload']) {
+  let nested = body[key];
+  if (typeof nested === 'string') {
+   try { nested = JSON.parse(nested); } catch (_) { nested = null; }
+  }
+  if (nested && typeof nested === 'object' && !Array.isArray(nested) && nested.type) return nested;
+ }
+ return body;
+}
+function versionInfo() {
+ return { version: ENGINE_VERSION, buildId: BUILD_ID, buildDate: BUILD_DATE };
+}
 const num=(v)=>v==null||v===''?null:(Number.isFinite(Number(v))?Number(v):null);
 
 // Validation is deliberately server-controlled. A request-body flag is not proof
@@ -68,11 +93,12 @@ async function buildCollegePrediction(type,b){
 
 module.exports=async function(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
- if(req.method==='GET') return res.status(200).json({ok:true,engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticProviderMatchups:['cbb','cfb'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'CBB/CFB accept homeTeam and awayTeam to retrieve current-season provider ratings. All baseline models remain REVIEW until independently validated; caller-supplied modelValidated flags are ignored.'});
+ if(req.method==='GET') return res.status(200).json({ok:true,...versionInfo(),engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticProviderMatchups:['cbb','cfb'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'CBB/CFB accept homeTeam and awayTeam to retrieve current-season provider ratings. All baseline models remain REVIEW until independently validated; caller-supplied modelValidated flags are ignored.'});
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST or GET only.'});
- const b=req.body||{}; let prediction=null; let dataContext=null; let evaluationInput={...b,modelValidated:false};
+ const b=normalizeRequestBody(req); let prediction=null; let dataContext=null; let evaluationInput={...b,modelValidated:false};
  try{
   const type=String(b.type||'').toLowerCase();
+  if (!type) return res.status(400).json({ok:false,...versionInfo(),error:'Missing prediction type. Send type as a top-level JSON field.',receivedBodyKeys:Object.keys(b),contentType:req.headers&&req.headers['content-type']||null});
   if(type==='cbb-game'||type==='cfb-game'){
    const built=await buildCollegePrediction(type,b);
    if(built.error)return res.status(422).json({ok:false,error:built.error,details:built.details||null});
@@ -91,6 +117,9 @@ module.exports=async function(req,res){
   else if(type==='nhl-game')prediction=predictNhlGame(b);
   else if(type==='game')prediction=predictGame(b);
   else if(['nba-prop','nfl-prop','nhl-prop'].includes(type))prediction=predictSportProp(type.slice(0,3),b);
+  if (!prediction && !['cbb-game','cfb-game','prop','nba-game','nfl-game','nhl-game','game','nba-prop','nfl-prop','nhl-prop'].includes(type)) {
+   return res.status(400).json({ok:false,...versionInfo(),error:'Unsupported prediction type.',receivedType:type});
+  }
   const result=evaluate(evaluationInput,prediction);
   const selected=result.modelProbability;
   const marketAgeMinutes=dataContext?.market?.available&&dataContext.market.latestBookUpdate
@@ -101,11 +130,12 @@ module.exports=async function(req,res){
    const user=await getUser(req); if(!user)return res.status(401).json({ok:false,error:'Sign in required to save a prediction.'});
    saved=await savePrediction({sport:b.sport||String(b.type||'').split('-')[0]||'unknown',model:prediction.model,marketType:b.marketType||type,eventId:b.eventId,subject:b.subject||[b.homeTeam||b.home,b.awayTeam||b.away].filter(Boolean).join(' vs '),selection:b.selection||'home',input:b,prediction,modelProbability:selected,marketProbability:result.marketProbability,projection:prediction.projection,line:prediction.line,confidence:prediction.confidence,dataQuality:evaluationInput.dataQuality||'unverified',grade:result.grade});
   }
-  return res.status(200).json({ok:true,prediction,evaluation:result,signal,dataContext,persistence:saved?'saved':'not_saved',predictionId:saved&&saved.id});
+  return res.status(200).json({ok:true,...versionInfo(),prediction,evaluation:result,signal,dataContext,persistence:saved?'saved':'not_saved',predictionId:saved&&saved.id});
  }catch(e){
   const status=e.status===503?503:e.status===429?429:502;
-  return res.status(status).json({ok:false,error:status===503?e.message:'Prediction engine could not retrieve or evaluate the requested data.',sport:b.sport||null,checkedAt:new Date().toISOString()});
+  return res.status(status).json({ok:false,...versionInfo(),error:status===503?e.message:'Prediction engine could not retrieve or evaluate the requested data.',sport:b.sport||null,checkedAt:new Date().toISOString()});
  }
 };
+module.exports.normalizeRequestBody=normalizeRequestBody;
 module.exports.evaluate=evaluate;
 module.exports.buildCollegePrediction=buildCollegePrediction;

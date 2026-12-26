@@ -1,8 +1,8 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.6.0",
-  "description": "EliteOdds five-sport prediction engine with live odds matching and provider-backed college matchup projections",
+  "version": "5.6.1",
+  "description": "EliteOdds five-sport engine with provider-backed college projections, request normalization, and deployment diagnostics",
   "dependencies": {
     "pg": "^8.16.3"
   },

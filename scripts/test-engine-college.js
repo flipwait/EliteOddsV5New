@@ -1,6 +1,8 @@
 'use strict';
 const assert = require('assert');
 const engine = require('../api-handlers/engine');
+assert.deepStrictEqual(engine.normalizeRequestBody({body:'{"type":"cbb-game"}'}), {type:'cbb-game'});
+assert.deepStrictEqual(engine.normalizeRequestBody({body:{data:'{"type":"cfb-game"}'}}), {type:'cfb-game'});
 const { predictCbbGame, predictCfbGame } = require('../lib/sportModels');
 
 const cbb = predictCbbGame({ homeRating: 1700, awayRating: 1600 });
