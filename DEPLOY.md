@@ -50,7 +50,7 @@ After applying migrations 001 and 002, apply `db/migrations/003_analytics.sql`. 
 
 
 ## EliteOdds 4.5 multi-user foundation
-See `MULTI-USER-SETUP.md`. Apply migration 004 after 001–003 and set `ELITEODDS_CREDENTIALS_KEY`. Live trading is deliberately disabled; this is a staged account/credential-storage foundation, not a production multi-user launch.
+See `MULTI-USER-SETUP.md`. Apply migration 004 after 001–003 and set `ELITEODDS_CREDENTIALS_KEY` to exactly 64 hexadecimal characters (32 random bytes; generate with `openssl rand -hex 32`). Keep it private and stable: changing it makes existing exchange credentials undecryptable. V5.7.0 adds account credential forms and encrypted storage for Polymarket US and Kalshi; saved status confirms storage only, not successful exchange authentication. Live trading is deliberately disabled; this is a staged account/credential-storage foundation, not a production multi-user launch.
 
 ## Vercel Hobby function limit
 

@@ -6,8 +6,8 @@ const { predictProp, predictGame } = require('../lib/modelEngine');
 const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictCfbGame, predictSportProp } = require('../lib/sportModels');
 const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
 const { findMatchOdds } = require('../lib/oddsMatch');
-const ENGINE_VERSION = '5.6.1';
-const BUILD_ID = 'v5.6.1-college-body-normalization-20261226';
+const ENGINE_VERSION = '5.7.0';
+const BUILD_ID = 'v5.7.0-market-match-and-exchange-connections-20261226';
 const BUILD_DATE = '2026-12-26';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function normalizeRequestBody(req) {
@@ -93,7 +93,7 @@ async function buildCollegePrediction(type,b){
 
 module.exports=async function(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
- if(req.method==='GET') return res.status(200).json({ok:true,...versionInfo(),engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticProviderMatchups:['cbb','cfb'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'CBB/CFB accept homeTeam and awayTeam to retrieve current-season provider ratings. All baseline models remain REVIEW until independently validated; caller-supplied modelValidated flags are ignored.'});
+ if(req.method==='GET') return res.status(200).json({ok:true,...versionInfo(),engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticProviderMatchups:['cbb','cfb'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'CBB/CFB use provider-backed ratings; market matching supports team aliases and optional scheduled start-time disambiguation. All baseline models remain REVIEW until independently validated; caller-supplied modelValidated flags are ignored.'});
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST or GET only.'});
  const b=normalizeRequestBody(req); let prediction=null; let dataContext=null; let evaluationInput={...b,modelValidated:false};
  try{
@@ -104,7 +104,7 @@ module.exports=async function(req,res){
    if(built.error)return res.status(422).json({ok:false,error:built.error,details:built.details||null});
    prediction=built.prediction;dataContext=built.dataContext;
    let marketContext=null;
-   try { marketContext=await findMatchOdds(type==='cbb-game'?'cbb':'cfb', b.homeTeam||b.home, b.awayTeam||b.away); }
+   try { marketContext=await findMatchOdds(type==='cbb-game'?'cbb':'cfb', b.homeTeam||b.home, b.awayTeam||b.away, {commenceTime:b.commenceTime||b.eventTime||null}); }
    catch (oddsError) { marketContext={available:false,reason:oddsError.message}; }
    const selectedMarketProbability=marketContext&&marketContext.available
      ? (String(b.selection||'home').toLowerCase()==='away' ? 1-marketContext.homeProbability : marketContext.homeProbability)

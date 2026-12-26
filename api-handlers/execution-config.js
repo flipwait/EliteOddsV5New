@@ -10,7 +10,7 @@ module.exports=async function(req,res){
    const r=await query('SELECT mode,auto_enabled,kill_switch,max_order_usd,max_daily_usd,max_open_positions,min_edge_pp,allowed_grades,updated_at FROM user_execution_settings WHERE user_id=$1',[user.id]);
    const x=r.rows[0]||{};
    const c=await query('SELECT venue,created_at FROM exchange_connections WHERE user_id=$1 ORDER BY venue',[user.id]);
-   return res.status(200).json({ok:true,settings:{mode:x.mode||'paper',autoEnabled:false,killSwitch:true,maxOrderUsd:Number(x.max_order_usd||10),dailyLimitUsd:Number(x.max_daily_usd||25),maxOpenPositions:Number(x.max_open_positions||2),minEdgePp:Number(x.min_edge_pp||2),allowedGrades:x.allowed_grades||['A / ELITE'],updatedAt:x.updated_at||null},connections:c.rows.map(v=>({venue:v.venue,connected:true})),liveExecutionAvailable:false,platformLock:true});
+   return res.status(200).json({ok:true,settings:{mode:x.mode||'paper',autoEnabled:false,killSwitch:true,maxOrderUsd:Number(x.max_order_usd||10),dailyLimitUsd:Number(x.max_daily_usd||25),maxOpenPositions:Number(x.max_open_positions||2),minEdgePp:Number(x.min_edge_pp||2),allowedGrades:x.allowed_grades||['A / ELITE'],updatedAt:x.updated_at||null},connections:c.rows.map(v=>({venue:v.venue,saved:true})),liveExecutionAvailable:false,platformLock:true});
   }
   const b=req.body||{};
   if(b.autoEnabled===true||b.liveEnabled===true||String(b.mode||'').toLowerCase()==='live')return res.status(423).json({ok:false,error:'Platform safety lock: live and automatic execution cannot be enabled in this release.'});
