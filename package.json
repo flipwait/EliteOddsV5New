@@ -1,14 +1,15 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.3.0",
-  "description": "EliteOdds five-sport market snapshot and college data foundation",
+  "version": "5.4.0",
+  "description": "EliteOdds five-sport probability, no-vig market and EV evaluation foundation",
   "dependencies": {
     "pg": "^8.16.3"
   },
   "scripts": {
     "check": "node scripts/check.js",
-    "test:snapshots": "node scripts/test-market-snapshots.js"
+    "test:snapshots": "node scripts/test-market-snapshots.js",
+    "test:edge": "node scripts/test-edge.js"
   },
   "engines": {
     "node": ">=20"
