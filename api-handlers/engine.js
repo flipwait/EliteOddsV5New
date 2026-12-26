@@ -5,6 +5,7 @@ const { assessSignal } = require('../lib/intelligence');
 const { predictProp, predictGame } = require('../lib/modelEngine');
 const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictCfbGame, predictSportProp } = require('../lib/sportModels');
 const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
+const { findMatchOdds } = require('../lib/oddsMatch');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const num=(v)=>v==null||v===''?null:(Number.isFinite(Number(v))?Number(v):null);
 
@@ -76,7 +77,14 @@ module.exports=async function(req,res){
    const built=await buildCollegePrediction(type,b);
    if(built.error)return res.status(422).json({ok:false,error:built.error,details:built.details||null});
    prediction=built.prediction;dataContext=built.dataContext;
-   evaluationInput={...b,modelProbability:built.modelProbability,dataQuality:built.dataQuality,sampleSize:built.sampleSize,modelValidated:false};
+   let marketContext=null;
+   try { marketContext=await findMatchOdds(type==='cbb-game'?'cbb':'cfb', b.homeTeam||b.home, b.awayTeam||b.away); }
+   catch (oddsError) { marketContext={available:false,reason:oddsError.message}; }
+   const selectedMarketProbability=marketContext&&marketContext.available
+     ? (String(b.selection||'home').toLowerCase()==='away' ? 1-marketContext.homeProbability : marketContext.homeProbability)
+     : null;
+   evaluationInput={...b,marketProbability:selectedMarketProbability,modelProbability:built.modelProbability,dataQuality:built.dataQuality,sampleSize:built.sampleSize,modelValidated:false};
+   dataContext={...dataContext,market:marketContext};
   } else if(type==='prop'&&Array.isArray(b.samples)) prediction=predictProp(b);
   else if(type==='nba-game')prediction=predictNbaGame(b);
   else if(type==='nfl-game')prediction=predictNflGame(b);
@@ -85,7 +93,9 @@ module.exports=async function(req,res){
   else if(['nba-prop','nfl-prop','nhl-prop'].includes(type))prediction=predictSportProp(type.slice(0,3),b);
   const result=evaluate(evaluationInput,prediction);
   const selected=result.modelProbability;
-  const signal=selected==null?null:assessSignal({modelProbability:selected,marketProbability:result.marketProbability,spread:b.spread,liquidity:b.liquidity,dataAgeMinutes:b.dataAgeMinutes,dataQuality:evaluationInput.dataQuality});
+  const marketAgeMinutes=dataContext?.market?.available&&dataContext.market.latestBookUpdate
+    ? Math.max(0,(Date.now()-new Date(dataContext.market.latestBookUpdate).getTime())/60000) : null;
+  const signal=selected==null?null:assessSignal({modelProbability:selected,marketProbability:result.marketProbability,spread:b.spread,liquidity:b.liquidity,dataAgeMinutes:marketAgeMinutes,dataQuality:evaluationInput.dataQuality});
   let saved=null;
   if(b.save===true&&prediction&&prediction.available&&process.env.DATABASE_URL){
    const user=await getUser(req); if(!user)return res.status(401).json({ok:false,error:'Sign in required to save a prediction.'});
