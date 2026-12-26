@@ -187,3 +187,10 @@ Use decimal probabilities from 0 to 1. The API records research opportunities on
 Configure and test PostgreSQL, provider credentials, commercial data rights, authentication, payment processing, server-side subscription enforcement, notification delivery, monitoring, backups, and deployment secrets. This release adds the analytics surfaces and database/API foundations; it does not silently activate billing or live execution.
 
 See `QUICKSTART-4.4.md` for local setup, environment configuration, migration order, and the current integration gaps.
+
+
+## V5.7.1 — Admin Login Foundation
+- Added server-verified admin-key login using ELITEODDS_ADMIN_KEY.
+- Added HttpOnly session-cookie login gate and sign-out control to the V5 interface.
+- Reuses existing eo_users and user_sessions tables; no new migration required.
+- Discord OAuth is not included in this release; it remains the next authentication phase.

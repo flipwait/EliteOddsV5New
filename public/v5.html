@@ -9,9 +9,25 @@ button,input,select{font:inherit}.app{display:grid;grid-template-columns:236px 1
 @media(max-width:1150px){.stats{grid-template-columns:repeat(3,1fr)}.lower{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:10;left:-250px;width:236px;transition:.2s}.side.open{left:0}.mobilemenu{display:inline-block}.top{padding:0 13px}.top h1{font-size:15px}.search{width:130px}.content{padding:15px 12px}.stats{grid-template-columns:repeat(2,1fr)}.cols-main,.why,.sectiongrid{grid-template-columns:1fr}.lower{grid-template-columns:1fr 1fr}.heading h2{font-size:21px}}
 @media(max-width:420px){.stats,.lower{grid-template-columns:1fr 1fr}.search{display:none}.statval{font-size:23px}}
+
+.auth-gate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,14,.97)}
+.auth-panel{width:min(430px,100%);padding:25px;border:1px solid #1b5262;border-radius:16px;background:linear-gradient(145deg,#0c1b2a,#081420);box-shadow:0 25px 90px #0009}
+.auth-panel h2{margin:0 0 7px;font-size:24px}.auth-panel p{color:var(--muted);font-size:13px}.auth-panel label{display:block;margin:16px 0 7px;color:#a9bfce;font-size:12px}.auth-panel input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#06111c;color:white}.auth-panel button{width:100%;margin-top:14px;padding:11px;border:1px solid #207b81;border-radius:8px;background:#0c4851;color:#e6ffff;font-weight:800;cursor:pointer}.auth-error{min-height:18px;color:#ff9eaa;font-size:12px;margin-top:9px}.auth-user{display:flex;align-items:center;gap:8px}.auth-user button{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:#0a1724;color:#b8cbd9;cursor:pointer;font-size:11px}
+
 </style></head>
 <body>
-<div class="app">
+<div class="auth-gate" id="eoAdminGate" role="dialog" aria-modal="true" aria-labelledby="eoAdminTitle">
+ <form class="auth-panel" id="eoAdminLoginForm">
+  <div class="eyebrow">Private administrator access</div>
+  <h2 id="eoAdminTitle">EliteOdds Admin Login</h2>
+  <p>Enter your EliteOdds admin key to open your private workspace. The key is verified server-side and is never stored in browser storage.</p>
+  <label for="eoAdminKey">Admin key</label>
+  <input id="eoAdminKey" type="password" autocomplete="current-password" required maxlength="512" placeholder="Enter your admin key">
+  <button id="eoAdminLoginButton" type="submit">Sign in securely</button>
+  <div class="auth-error" id="eoAdminLoginError" aria-live="polite"></div>
+ </form>
+</div>
+<div class="app" id="eoAppRoot">
 <aside class="side" id="side">
  <div class="brand">↗ ELITEODDS <b>V5</b><small>SPORTS INTELLIGENCE PLATFORM</small></div>
  <div class="navlabel">Workspace</div><nav class="nav">
@@ -30,7 +46,7 @@ button,input,select{font:inherit}.app{display:grid;grid-template-columns:236px 1
  <div class="sidefoot"><b class="teal">V5 DESIGN PREVIEW</b><br>Illustrative interface data only. No live prices or orders are being shown.</div>
 </aside>
 <main class="main">
-<header class="top"><div style="display:flex;align-items:center;gap:12px"><button class="btn ghost mobilemenu" id="menu">☰</button><div><h1 id="topTitle">Sports Intelligence Command Center</h1><div class="sub">Real-time analytics · Proven models · Smarter decisions</div></div></div><div class="topright"><input class="search" placeholder="⌕ Search games, teams..."><span class="sub" id="date"></span><span>♧</span><div class="avatar">EO</div></div></header>
+<header class="top"><div style="display:flex;align-items:center;gap:12px"><button class="btn ghost mobilemenu" id="menu">☰</button><div><h1 id="topTitle">Sports Intelligence Command Center</h1><div class="sub">Real-time analytics · Proven models · Smarter decisions</div></div></div><div class="topright"><div class="auth-user" id="eoAuthUser" style="display:none"><span class="tiny" id="eoAuthLabel">Admin</span><button type="button" id="eoAdminLogout">Sign out</button></div><input class="search" placeholder="⌕ Search games, teams..."><span class="sub" id="date"></span><span>♧</span><div class="avatar">EO</div></div></header>
 <div class="content">
 <section class="page active" id="page-home">
  <div class="heading"><div><div class="eyebrow">Command overview</div><h2>Live Market Command Center</h2><div class="sub">Live public market data from Polymarket US and Kalshi. Market prices are provider data; model grades are not represented as verified picks.</div></div><span class="tag" id="liveOverallStatus">CONNECTING…</span></div>
@@ -331,4 +347,35 @@ document.getElementById('execSave')?.addEventListener('click',async()=>{
  try{const r=await fetch('/api/execution-config',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({maxOrderUsd:Number(document.getElementById('execOrder').value),dailyLimitUsd:Number(document.getElementById('execDaily').value),maxOpenPositions:Number(document.getElementById('execOpen').value),minEdgePp:Number(document.getElementById('execEdge').value)})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Could not save');msg.textContent=d.message;await eoLoadExecution();}catch(e){msg.textContent=e.message;}finally{btn.disabled=false;}
 });
 
-</script></body></html>
+</script>
+<script>
+(function(){
+ const gate=document.getElementById('eoAdminGate');
+ const form=document.getElementById('eoAdminLoginForm');
+ const keyInput=document.getElementById('eoAdminKey');
+ const error=document.getElementById('eoAdminLoginError');
+ const button=document.getElementById('eoAdminLoginButton');
+ const userBox=document.getElementById('eoAuthUser');
+ const userLabel=document.getElementById('eoAuthLabel');
+ async function requestAuth(method,body){
+  const options={method,credentials:'same-origin',headers:{'Accept':'application/json'}};
+  if(body){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
+  const response=await fetch('/api/auth',options);let data={};try{data=await response.json()}catch(_){}
+  if(!response.ok||!data.ok)throw new Error(data.error||'Authentication request failed.');return data;
+ }
+ function showAuthenticated(user){
+  gate.style.display='none';document.getElementById('eoAppRoot').style.visibility='visible';
+  if(userBox){userBox.style.display='flex';userLabel.textContent=(user&&user.role==='admin'?'Administrator':'Signed in');}
+ }
+ function showLogin(){gate.style.display='flex';document.getElementById('eoAppRoot').style.visibility='hidden';setTimeout(()=>keyInput&&keyInput.focus(),50);}
+ async function check(){try{const d=await requestAuth('GET');if(d.user){showAuthenticated(d.user)}else showLogin()}catch(_){showLogin()}}
+ form.addEventListener('submit',async function(e){e.preventDefault();error.textContent='';button.disabled=true;button.textContent='Signing in…';
+  try{const d=await requestAuth('POST',{action:'admin-login',adminKey:keyInput.value});keyInput.value='';showAuthenticated(d.user)}
+  catch(err){error.textContent=err.message;keyInput.focus()}
+  finally{button.disabled=false;button.textContent='Sign in securely'}
+ });
+ document.getElementById('eoAdminLogout')?.addEventListener('click',async function(){try{await requestAuth('POST',{action:'logout'});}catch(_){}userBox.style.display='none';showLogin()});
+ check();
+})();
+</script>
+</body></html>

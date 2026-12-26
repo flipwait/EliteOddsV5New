@@ -1,4 +1,5 @@
 'use strict';
+const crypto=require('crypto');
 const {query,getUser,createSession,endSession,passwordHash,verifyPassword}=require('../lib/auth');
 function email(v){return String(v||'').trim().toLowerCase();}
 module.exports=async function(req,res){
@@ -7,6 +8,19 @@ module.exports=async function(req,res){
  try {
   if(req.method==='GET'){const u=await getUser(req);return res.status(200).json({ok:true,user:u?{id:u.id,email:u.email,role:u.role}:null});}
   const b=req.body||{}; const action=String(b.action||'').toLowerCase();
+  if(action==='admin-login'){
+   const supplied=String(b.adminKey||'');
+   const configured=String(process.env.ELITEODDS_ADMIN_KEY||'');
+   if(!configured||Buffer.byteLength(supplied)!==Buffer.byteLength(configured)||!crypto.timingSafeEqual(Buffer.from(supplied),Buffer.from(configured)))
+    return res.status(401).json({ok:false,error:'Admin key is incorrect.'});
+   // A reserved administrator identity is bootstrapped only after server-side key verification.
+   const email='admin@eliteodds.local';
+   const temporaryHash=passwordHash(crypto.randomBytes(48).toString('hex'));
+   const result=await query(`INSERT INTO eo_users(email,password_hash,role) VALUES($1,$2,'admin')
+    ON CONFLICT(email) DO UPDATE SET role='admin',disabled_at=NULL RETURNING id,email,role`,[email,temporaryHash]);
+   await createSession(result.rows[0].id,res);
+   return res.status(200).json({ok:true,user:result.rows[0],authMethod:'admin-key'});
+  }
   if(action==='logout'){await endSession(req,res);return res.status(200).json({ok:true});}
   if(action==='register'){
    const e=email(b.email),p=String(b.password||'');
