@@ -48,6 +48,10 @@
       "destination": "/api/index?route=misc&action=tools"
     },
     {
+      "source": "/api/edge",
+      "destination": "/api/index?route=edge"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/index?route=:path*"
     }

@@ -1,8 +1,8 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.4.1",
-  "description": "EliteOdds five-sport probability, no-vig market and EV evaluation foundation (validation safety patch)",
+  "version": "5.4.2",
+  "description": "EliteOdds five-sport edge evaluation with explicit Vercel edge route",
   "dependencies": {
     "pg": "^8.16.3"
   },
