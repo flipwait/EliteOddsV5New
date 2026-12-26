@@ -21,6 +21,7 @@ const handlers = {
   'misc': require('../api-handlers/misc'),
   'model-compare': require('../api-handlers/model-compare'),
   'model-health': require('../api-handlers/model-health'),
+  'market-snapshots': require('../api-handlers/market-snapshots'),
   'models': require('../api-handlers/models'),
   'opportunities': require('../api-handlers/opportunities'),
   'opportunity-history': require('../api-handlers/opportunity-history'),
