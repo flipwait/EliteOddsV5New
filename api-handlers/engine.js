@@ -1,11 +1,15 @@
 'use strict';
-const { query, savePrediction } = require('../lib/db');
+const { savePrediction } = require('../lib/db');
 const { getUser } = require('../lib/auth');
 const { assessSignal } = require('../lib/intelligence');
 const { predictProp, predictGame } = require('../lib/modelEngine');
 const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictCfbGame, predictSportProp } = require('../lib/sportModels');
+const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const num=(v)=>v==null||v===''?null:(Number.isFinite(Number(v))?Number(v):null);
+
+// Validation is deliberately server-controlled. A request-body flag is not proof
+// of independent, out-of-sample validation, so this engine cannot award A/B grades.
 function evaluate(b,prediction){
  const modelProbability=num(b.modelProbability), marketProbability=num(b.marketProbability);
  const mp=modelProbability!=null&&modelProbability>1&&modelProbability<=100?modelProbability/100:modelProbability;
@@ -13,54 +17,85 @@ function evaluate(b,prediction){
  const edge=mp==null||kp==null?null:(mp-kp)*100;
  const ev=mp==null||kp==null||kp<=0?null:(mp/kp-1)*100;
  const dataQuality=String(b.dataQuality||'unverified').toLowerCase();
- const modelValidated=b.modelValidated===true;
+ const modelValidated=false;
  const sampleSize=Math.max(0,Number(b.sampleSize)||0);
  const matchupScore=clamp(num(b.matchupScore)??50,0,100);
  const marketQuality=clamp(num(b.marketQuality)??0,0,100);
  const dataScore=dataQuality==='verified'?100:dataQuality==='partial'?50:0;
  const smart=String(b.smartMoney||'NEUTRAL').toUpperCase();
  const smartScore=smart==='CONFIRMS'?100:smart==='CONFLICTS'?0:50;
- const modelScore=modelValidated?clamp(num(b.modelScore)??75,0,100):0;
+ const modelScore=0;
  const edgeScore=edge==null?0:clamp(50+edge*5,0,100);
- // Proposed transparent weights: model 25, edge 25, matchup 20, market 15, data 10, Smart Money 5.
  const score=Math.round(modelScore*.25+edgeScore*.25+matchupScore*.20+marketQuality*.15+dataScore*.10+smartScore*.05);
- let grade='REVIEW',reason=[];
- if(!prediction?.available && !modelValidated) reason.push('No available validated model output.');
+ const reason=[];
+ if(!prediction?.available) reason.push('No available model output.');
  if(mp==null||kp==null) reason.push('Model and market probabilities are both required.');
- if(!modelValidated) reason.push('Model has not been independently validated out of sample.');
- if(dataQuality!=='verified') reason.push('Input data is not marked verified.');
- if(sampleSize<20) reason.push('Fewer than 20 relevant observations supplied.');
+ reason.push('Model has not been independently validated out of sample.');
+ if(dataQuality!=='verified') reason.push('Input data is not verified by a configured provider.');
+ if(sampleSize<20) reason.push('Fewer than 20 relevant observations are available.');
  if(edge==null||edge<=0) reason.push('No positive probability edge.');
- if(reason.length===0){
-  if(score>=85&&edge>=3)grade='A / ELITE';
-  else if(score>=75&&edge>=1.5)grade='B / GOOD';
-  else grade='NO BET';
- } else if(edge!=null&&edge<=0) grade='NO BET';
- return {grade,score,modelProbability:mp,marketProbability:kp,edgePp:edge==null?null:Number(edge.toFixed(2)),expectedValuePct:ev==null?null:Number(ev.toFixed(2)),smartMoney:smart,components:{model:modelScore,edge:Math.round(edgeScore),matchup:Math.round(matchupScore),market:Math.round(marketQuality),data:dataScore,smartMoney:smartScore},reasons:reason,weights:{model:25,edge:25,matchup:20,marketQuality:15,dataQuality:10,smartMoney:5},warning:'Proposed scoring framework; not calibrated probabilities or validated betting advice.'};
+ let grade='REVIEW';
+ if(edge!=null&&edge<=0) grade='NO BET';
+ return {grade,score,modelProbability:mp,marketProbability:kp,edgePp:edge==null?null:Number(edge.toFixed(2)),expectedValuePct:ev==null?null:Number(ev.toFixed(2)),smartMoney:smart,components:{model:modelScore,edge:Math.round(edgeScore),matchup:Math.round(matchupScore),market:Math.round(marketQuality),data:dataScore,smartMoney:smartScore},reasons:reason,weights:{model:25,edge:25,matchup:20,marketQuality:15,dataQuality:10,smartMoney:5},warning:'Baseline projections are not validated betting probabilities. A/B grades remain disabled until independent out-of-sample validation is implemented.'};
 }
+
+async function buildCollegePrediction(type,b){
+ const sport=type==='cbb-game'?'cbb':'cfb';
+ const homeName=String(b.homeTeam||b.home||'').trim();
+ const awayName=String(b.awayTeam||b.away||'').trim();
+ if(!homeName||!awayName) return { error:'homeTeam and awayTeam are required for an automatic college matchup projection.' };
+ const seasonData=await getCollegeSeason(sport,{season:b.season,classification:b.classification});
+ const home=findTeamMetrics(seasonData,homeName);
+ const away=findTeamMetrics(seasonData,awayName);
+ if(!home||!away) return { error:'One or both teams could not be matched to the provider season data.',details:{homeFound:Boolean(home),awayFound:Boolean(away),season:seasonData.season,provider:seasonData.provider,fetchedAt:seasonData.fetchedAt} };
+ const modelInput={
+  homeRating:home.rating,awayRating:away.rating,
+  homeAdvantage:num(b.homeAdvantage),restDiff:num(b.restDiff),formDiff:num(b.formDiff)
+ };
+ if(sport==='cbb'&&num(home.netRating)!=null&&num(away.netRating)!=null){
+  modelInput.efficiencyDiff=clamp(Number(home.netRating)-Number(away.netRating),-80,80);
+ }
+ const prediction=sport==='cbb'?predictCbbGame(modelInput):predictCfbGame(modelInput);
+ const selection=String(b.selection||'home').toLowerCase();
+ const modelProbability=selection==='away'?prediction.awayWinProbability:prediction.homeWinProbability;
+ return {
+  prediction,modelProbability,selection:selection==='away'?'away':'home',
+  dataQuality:'verified',sampleSize:Math.min(Number(home.games)||0,Number(away.games)||0),
+  dataContext:{sport,season:seasonData.season,provider:seasonData.provider,sourceUrl:seasonData.sourceUrl,fetchedAt:seasonData.fetchedAt,latestCompletedGameAt:seasonData.latestCompletedGameAt,home:{team:home.team,rating:home.rating,ratingSource:home.ratingSource||'season_results_elo',wins:home.wins,losses:home.losses,games:home.games,winPct:home.winPct,avgMargin:home.avgMargin,avgPointsFor:home.avgPointsFor,avgPointsAgainst:home.avgPointsAgainst,netRating:home.netRating??null},away:{team:away.team,rating:away.rating,ratingSource:away.ratingSource||'season_results_elo',wins:away.wins,losses:away.losses,games:away.games,winPct:away.winPct,avgMargin:away.avgMargin,avgPointsFor:away.avgPointsFor,avgPointsAgainst:away.avgPointsAgainst,netRating:away.netRating??null},coverageWarning:seasonData.coverageWarning||null}
+ };
+}
+
 module.exports=async function(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
- if(req.method==='GET') return res.status(200).json({ok:true,engine:'eliteodds-evaluation-v1',supportedSports:['nba','nfl','nhl','cbb','cfb'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'CBB/CFB and unsupported model types require supplied, validated model probabilities. Market prices alone never generate picks.'});
+ if(req.method==='GET') return res.status(200).json({ok:true,engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticProviderMatchups:['cbb','cfb'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'CBB/CFB accept homeTeam and awayTeam to retrieve current-season provider ratings. All baseline models remain REVIEW until independently validated; caller-supplied modelValidated flags are ignored.'});
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST or GET only.'});
- const b=req.body||{}; let prediction=null;
+ const b=req.body||{}; let prediction=null; let dataContext=null; let evaluationInput={...b,modelValidated:false};
  try{
   const type=String(b.type||'').toLowerCase();
-  if(type==='prop'&&Array.isArray(b.samples)) prediction=predictProp(b);
+  if(type==='cbb-game'||type==='cfb-game'){
+   const built=await buildCollegePrediction(type,b);
+   if(built.error)return res.status(422).json({ok:false,error:built.error,details:built.details||null});
+   prediction=built.prediction;dataContext=built.dataContext;
+   evaluationInput={...b,modelProbability:built.modelProbability,dataQuality:built.dataQuality,sampleSize:built.sampleSize,modelValidated:false};
+  } else if(type==='prop'&&Array.isArray(b.samples)) prediction=predictProp(b);
   else if(type==='nba-game')prediction=predictNbaGame(b);
   else if(type==='nfl-game')prediction=predictNflGame(b);
   else if(type==='nhl-game')prediction=predictNhlGame(b);
-  else if(type==='cbb-game')prediction=predictCbbGame(b);
-  else if(type==='cfb-game')prediction=predictCfbGame(b);
   else if(type==='game')prediction=predictGame(b);
   else if(['nba-prop','nfl-prop','nhl-prop'].includes(type))prediction=predictSportProp(type.slice(0,3),b);
-  const result=evaluate(b,prediction);
+  const result=evaluate(evaluationInput,prediction);
   const selected=result.modelProbability;
-  const signal=selected==null?null:assessSignal({modelProbability:selected,marketProbability:result.marketProbability,spread:b.spread,liquidity:b.liquidity,dataAgeMinutes:b.dataAgeMinutes,dataQuality:b.dataQuality});
+  const signal=selected==null?null:assessSignal({modelProbability:selected,marketProbability:result.marketProbability,spread:b.spread,liquidity:b.liquidity,dataAgeMinutes:b.dataAgeMinutes,dataQuality:evaluationInput.dataQuality});
   let saved=null;
   if(b.save===true&&prediction&&prediction.available&&process.env.DATABASE_URL){
    const user=await getUser(req); if(!user)return res.status(401).json({ok:false,error:'Sign in required to save a prediction.'});
-   saved=await savePrediction({sport:b.sport||'unknown',model:prediction.model,marketType:b.marketType||type,eventId:b.eventId,subject:b.subject,selection:b.selection,input:b,prediction,modelProbability:selected,marketProbability:result.marketProbability,projection:prediction.projection,line:prediction.line,confidence:prediction.confidence,dataQuality:b.dataQuality||'unverified',grade:result.grade});
+   saved=await savePrediction({sport:b.sport||String(b.type||'').split('-')[0]||'unknown',model:prediction.model,marketType:b.marketType||type,eventId:b.eventId,subject:b.subject||[b.homeTeam||b.home,b.awayTeam||b.away].filter(Boolean).join(' vs '),selection:b.selection||'home',input:b,prediction,modelProbability:selected,marketProbability:result.marketProbability,projection:prediction.projection,line:prediction.line,confidence:prediction.confidence,dataQuality:evaluationInput.dataQuality||'unverified',grade:result.grade});
   }
-  return res.status(200).json({ok:true,prediction,evaluation:result,signal,persistence:saved?'saved':'not_saved',predictionId:saved&&saved.id});
- }catch(e){return res.status(400).json({ok:false,error:'Evaluation failed. Check inputs and database configuration.'});}
+  return res.status(200).json({ok:true,prediction,evaluation:result,signal,dataContext,persistence:saved?'saved':'not_saved',predictionId:saved&&saved.id});
+ }catch(e){
+  const status=e.status===503?503:e.status===429?429:502;
+  return res.status(status).json({ok:false,error:status===503?e.message:'Prediction engine could not retrieve or evaluate the requested data.',sport:b.sport||null,checkedAt:new Date().toISOString()});
+ }
 };
+module.exports.evaluate=evaluate;
+module.exports.buildCollegePrediction=buildCollegePrediction;
