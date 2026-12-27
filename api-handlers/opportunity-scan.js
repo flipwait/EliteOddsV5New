@@ -35,7 +35,7 @@ module.exports=async function(req,res){
  if(!key)return res.status(503).json({ok:false,error:'The Odds API key is not configured.'});
  const selected=Array.isArray(req.body?.sports)?req.body.sports.map(x=>String(x).toLowerCase()).filter(x=>SPORTS[x]):Object.keys(SPORTS);
  if(!selected.length)return res.status(400).json({ok:false,error:'No supported sports selected.'});
- const now=new Date();const summary={sportsScanned:[],eventsChecked:0,opportunitiesSaved:0,modelCoverage:{providerBacked:0,espnFormBacked:0,marketOnlyReview:0},warnings:[]};
+ const now=new Date();const summary={sportsScanned:[],eventsChecked:0,opportunitiesSaved:0,modelCoverage:{providerBacked:0,espnFormBacked:0,marketOnlyReview:0},modelDiagnostics:[],warnings:[]};
  try{
   const college={};
   for(const s of selected){
@@ -46,7 +46,7 @@ module.exports=async function(req,res){
    for(const ev of events){
     if(!ev.home_team||!ev.away_team||!ev.id)continue;
     const start=Date.parse(ev.commence_time||'');if(Number.isFinite(start)&&start<Date.now()-6*60*60*1000)continue;
-    const market=eventMarket(ev);let modelProb=null,modelName=null,dataQuality='unverified',sampleSize=0,modelData=null;
+    const market=eventMarket(ev);let modelProb=null,modelName=null,dataQuality='unverified',sampleSize=0,modelData=null,modelDiagnostic=null;
     if(college[s]){
      const h=findTeamMetrics(college[s],ev.home_team),a=findTeamMetrics(college[s],ev.away_team);
      if(h&&a){
@@ -59,6 +59,13 @@ module.exports=async function(req,res){
     } else if(['nba','nfl','nhl'].includes(s)) {
      try {
       const m=await matchupForEvent(s,`${ev.away_team} at ${ev.home_team}`);
+      let diagnostic='';
+      if(!m) diagnostic='ESPN returned no matchup result';
+      else if(m.error) diagnostic=`ESPN matchup error: ${m.error}`;
+      else if(!m.homeId||!m.awayId) diagnostic='One or both ESPN team IDs could not be matched';
+      else if(!m.venueVerified) diagnostic=`ESPN found both teams but could not verify the actual home/away venue from a shared schedule event (venue source: ${m.venueSource||'unknown'}). No model pick is produced.`;
+      else if(!teamMatches(m.homeName,ev.home_team)||!teamMatches(m.awayName,ev.away_team)) diagnostic=`Team mismatch: ESPN ${m.awayName} at ${m.homeName}; Odds API ${ev.away_team} at ${ev.home_team}`;
+      else if(!m.winProb) diagnostic=`ESPN form probability unavailable (form: ${m.formQuality||'unknown'}; note: ${m.formNote||'none'})`;
       if(m&&!m.error&&m.winProb&&m.venueVerified&&teamMatches(m.homeName,ev.home_team)&&teamMatches(m.awayName,ev.away_team)) {
        const hp=Number(m.winProb.homeWinProb),ap=Number(m.winProb.awayWinProb);
        if(Number.isFinite(hp)&&Number.isFinite(ap)&&hp>0&&hp<1&&Math.abs(hp+ap-1)<0.015) {
@@ -67,8 +74,10 @@ module.exports=async function(req,res){
         const an=Number(m.awayL10&&m.awayL10.n)||Number(m.awayAllL10&&m.awayAllL10.n)||0;
         sampleSize=Math.min(hn,an);
         modelData={model:modelName,homeWinProbability:hp,awayWinProbability:ap,home:{team:m.homeName,last10:m.homeL10||null,last5:m.homeL5||null,restDays:m.homeRestDays??null},away:{team:m.awayName,last10:m.awayL10||null,last5:m.awayL5||null,restDays:m.awayRestDays??null},headToHead:m.h2h||null,formQuality:m.formQuality||'unknown',formNote:m.formNote||null,venueVerified:true,provider:'ESPN public site API (unofficial)',providerStatus:'unofficial_public_endpoint',fetchedAt:m.fetchedAt||new Date().toISOString(),warning:'Unvalidated ESPN form baseline. No injury, lineup, QB or goalie adjustment is applied.'};
-       }
+       } else diagnostic='ESPN returned an invalid or non-normalized probability pair';
       }
+      modelDiagnostic=diagnostic||null;
+      if(diagnostic && summary.modelDiagnostics.length<100) summary.modelDiagnostics.push({sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:diagnostic,espnHome:m&&m.homeName||null,espnAway:m&&m.awayName||null,espnHomeId:m&&m.homeId||null,espnAwayId:m&&m.awayId||null,venueVerified:!!(m&&m.venueVerified),venueSource:m&&m.venueSource||null,formQuality:m&&m.formQuality||null,formNote:m&&m.formNote||null});
      } catch(e) { summary.warnings.push(`${s.toUpperCase()} ESPN model unavailable for ${ev.away_team} at ${ev.home_team}: ${e.message}`); }
     }
     const marketHome=market.probability==null?null:Number(market.probability.toFixed(4));
@@ -81,7 +90,7 @@ module.exports=async function(req,res){
      const selectedTeam=side==='home'?ev.home_team:ev.away_team;
      const opportunityKey=`auto:${s}:${ev.id}:moneyline:${side}`;
      const eventName=`${ev.away_team} at ${ev.home_team}`;
-     const explanation={modelName,modelData,selection:side,selectedTeam,market:{provider:'The Odds API',market:'h2h',noVigHomeProbability:marketHome,noVigSelectedProbability:marketProb,bookmakerCount:market.bookmakerCount,latestBookUpdate:market.latest,selectedAmericanPrice:side==='home'?market.homePrice:market.awayPrice},edgePp:edge,reason:modelProb==null?'No sufficiently matched provider-backed model data is available for this event.':'Baseline model is not independently calibrated; review only.',commenceTime:ev.commence_time,statisticsFetchedAt:modelData?.fetchedAt||null,oddsFetchedAt:now.toISOString(),sampleSize};
+     const explanation={modelName,modelData,modelDiagnostic,selection:side,selectedTeam,market:{provider:'The Odds API',market:'h2h',noVigHomeProbability:marketHome,noVigSelectedProbability:marketProb,bookmakerCount:market.bookmakerCount,latestBookUpdate:market.latest,selectedAmericanPrice:side==='home'?market.homePrice:market.awayPrice},edgePp:edge,reason:modelProb==null?(modelDiagnostic||'No sufficiently matched provider-backed model data is available for this event.'):'Baseline model is not independently calibrated; review only.',commenceTime:ev.commence_time,statisticsFetchedAt:modelData?.fetchedAt||null,oddsFetchedAt:now.toISOString(),sampleSize};
      await query(`INSERT INTO elite_opportunities(opportunity_key,sport,market_type,event_id,event_name,subject,selection,grade,score,model_probability,market_probability,edge_pp,market_price,smart_money,data_quality,source,status,explanation,expires_at)
        VALUES($1,$2,'moneyline',$3,$4,$4,$5,$6,NULL,$7,$8,$9,$10,'NEUTRAL',$11,'The Odds API + provider model',$12,$13::jsonb,$14)
        ON CONFLICT(opportunity_key) DO UPDATE SET selection=EXCLUDED.selection,model_probability=EXCLUDED.model_probability,market_probability=EXCLUDED.market_probability,edge_pp=EXCLUDED.edge_pp,market_price=EXCLUDED.market_price,data_quality=EXCLUDED.data_quality,status=EXCLUDED.status,source=EXCLUDED.source,explanation=EXCLUDED.explanation,expires_at=EXCLUDED.expires_at,updated_at=NOW()
@@ -92,7 +101,7 @@ module.exports=async function(req,res){
    }
   }
   if(user){try{await query(`INSERT INTO eo_scan_runs(user_id,mode,sports,events_checked,opportunities_saved,warnings,completed_at) VALUES($1,'manual',$2,$3,$4,$5::jsonb,NOW())`,[user.id,selected,summary.eventsChecked,summary.opportunitiesSaved,JSON.stringify(summary.warnings)]);}catch(e){summary.warnings.push(`Scan results were saved, but scan-audit logging failed: ${e.message}. Check that migration 008_opportunity_automation_audit.sql has been run once.`);}}
-  return res.status(200).json({ok:true,mode:'manual',startedAt:now.toISOString(),completedAt:new Date().toISOString(),...summary,note:'Scanned upcoming sportsbook moneylines. NBA/NFL/NHL use ESPN schedule-derived form when venue and team matching pass; ESPN is unofficial and classified partial. CBB/CFB use their college data adapters. Every generated item remains REVIEW because baselines are not independently validated. No bets were placed.'});
+  return res.status(200).json({ok:true,mode:'manual',startedAt:now.toISOString(),completedAt:new Date().toISOString(),...summary,note:'Scanned upcoming sportsbook moneylines. NBA/NFL/NHL use ESPN schedule-derived form only when team identity, shared-event venue, and form checks pass. Failed checks are recorded per event in modelDiagnostics and in each opportunity explanation. ESPN is unofficial and classified partial. CBB/CFB use their college data adapters. Every generated item remains REVIEW because baselines are not independently validated. No bets were placed.'});
  }catch(e){return res.status(503).json({ok:false,error:'Opportunity scan could not complete.',detail:e.message,partial:summary});}
 };
 
