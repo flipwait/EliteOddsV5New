@@ -25,6 +25,14 @@ for(const sport of ['nba','nfl','nhl']){
 }
 assert.ok(engine.mapEspnMatchupToPrediction('nba',{...fixture,venueVerified:false}).error,'unverified venue rejected');
 assert.ok(engine.mapEspnMatchupToPrediction('nba',{...fixture,winProb:null}).error,'missing form probability rejected');
+const team76ers={id:'20',displayName:'Philadelphia 76ers',shortDisplayName:'76ers',name:'76ers',nickname:'76ers',abbreviation:'PHI',location:'Philadelphia'};
+const teamClippers={id:'12',displayName:'LA Clippers',shortDisplayName:'Clippers',name:'Clippers',nickname:'Clippers',abbreviation:'LAC',location:'Los Angeles'};
+const providerVenue=espn.resolveProviderHomeAway(team76ers,teamClippers,'Los Angeles Clippers','Philadelphia 76ers');
+assert.ok(providerVenue,'explicit Odds API home/away names should resolve against distinct ESPN team records');
+assert.strictEqual(providerVenue.homeTeam.id,'12','Odds API home team must remain home even if ESPN schedule has no shared future event');
+assert.strictEqual(providerVenue.awayTeam.id,'20');
+assert.strictEqual(espn.resolveProviderHomeAway(team76ers,teamClippers,'Philadelphia 76ers','Philadelphia 76ers'),null,'ambiguous/same-team venue must be rejected');
+
 async function integration(){
  let payload=null,statusCode=200;
  const res={setHeader(){return this;},status(n){statusCode=n;return this;},json(x){payload=x;return x;}};

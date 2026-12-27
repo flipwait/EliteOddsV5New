@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EliteOdds V5.12.0 — Recommended Picks Workspace</title>
+<title>EliteOdds V5.12.3 — NBA Venue Matching Fix</title>
 <style>
 :root{--bg:#050b13;--panel:#0a1522;--panel2:#0e1d2d;--line:#1b3449;--muted:#8da6bb;--text:#eef7ff;--teal:#20e0d0;--green:#35dfa0;--gold:#f6c85f;--red:#ff6678;--blue:#61baff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 65% -15%,#12344a 0%,transparent 65%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -49,10 +49,10 @@ button,input,select{font:inherit}.app{display:grid;grid-template-columns:236px 1
  <div class="navlabel">Execution & Account</div><nav class="nav">
  <button data-page="execution"><span class="ico">⚙</span>Auto Execution</button><button data-page="alerts"><span class="ico">♧</span>Notifications & Alerts</button><button data-page="discord"><span class="ico">◉</span>Discord Integration</button><button data-page="account"><span class="ico">◉</span>My Account</button>
  </nav>
- <div class="sidefoot"><b class="teal">V5 DESIGN PREVIEW</b><br>Illustrative interface data only. No live prices or orders are being shown.</div>
+ <div class="sidefoot"><b class="teal">RUNNING BUILD · V5.12.3</b><br>Build marker for deployment checks.<br><span class="mini">Change log: visible version label; no model or betting logic changed.</span></div>
 </aside>
 <main class="main">
-<header class="top"><div style="display:flex;align-items:center;gap:12px"><button class="btn ghost mobilemenu" id="menu">☰</button><div><h1 id="topTitle">Sports Intelligence Command Center</h1><div class="sub">Real-time analytics · Proven models · Smarter decisions</div></div></div><div class="topright"><div class="auth-user" id="eoAuthUser" style="display:none"><span class="tiny" id="eoAuthLabel">Admin</span><button type="button" id="eoAdminLogout">Sign out</button></div><input class="search" placeholder="⌕ Search games, teams..."><span class="sub" id="date"></span><span>♧</span><div class="avatar">EO</div></div></header>
+<header class="top"><div style="display:flex;align-items:center;gap:12px"><button class="btn ghost mobilemenu" id="menu">☰</button><div><h1 id="topTitle">Sports Intelligence Command Center</h1><div class="sub">Real-time analytics · Proven models · Smarter decisions</div></div></div><div class="topright"><div class="auth-user" id="eoAuthUser" style="display:none"><span class="tiny" id="eoAuthLabel">Admin</span><button type="button" id="eoAdminLogout">Sign out</button></div><input class="search" placeholder="⌕ Search games, teams..."><span class="tag" id="buildVersion" title="Application build identifier">BUILD V5.12.3</span><span class="sub" id="date"></span><span>♧</span><div class="avatar">EO</div></div></header>
 <div class="content">
 <section class="page active" id="page-home">
  <div class="heading"><div><div class="eyebrow">Command overview</div><h2>Live Market Command Center</h2><div class="sub">Live public market data from Polymarket US and Kalshi. Market prices are provider data; model grades are not represented as verified picks.</div></div><span class="tag" id="liveOverallStatus">CONNECTING…</span></div>
