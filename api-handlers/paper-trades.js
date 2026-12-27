@@ -69,9 +69,27 @@ module.exports = async function handler(req, res) {
         const pnl=round(payout-stake,2);
         const updated=await client.query(`UPDATE paper_trade_records SET status='settled',outcome=$3,payout_usd=$4,pnl_usd=$5,settled_at=NOW()
           WHERE id=$1 AND user_id=$2 AND status='open' RETURNING id,status,outcome,payout_usd AS "payoutUsd",pnl_usd AS "pnlUsd",settled_at AS "settledAt"`,[id,user.id,outcome,payout,pnl]);
+        await client.query(`INSERT INTO paper_trade_audit(trade_id,user_id,action,previous_state,new_state,reason) VALUES($1,$2,'settled',$3::jsonb,$4::jsonb,$5)`,[id,user.id,JSON.stringify({status:'open'}),JSON.stringify({status:'settled',outcome,payoutUsd:payout,pnlUsd:pnl}),'User-confirmed manual settlement']);
         await client.query('COMMIT');
         return res.status(200).json({ok:true,trade:updated.rows[0],note:'Manually settled paper result. Use verified final scores before treating it as model-validation data.'});
       } catch(e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
+    }
+    if (String(body.action||'').toLowerCase()==='correct') {
+      const id=Number(body.id), outcome=String(body.outcome||'').toLowerCase(), reason=String(body.reason||'').trim().slice(0,500);
+      if(!Number.isSafeInteger(id)||id<1||!['win','loss','push'].includes(outcome)||reason.length<8)
+        return res.status(400).json({ok:false,error:'Provide trade id, corrected outcome (win/loss/push), and a correction reason of at least 8 characters.'});
+      const client=await getPool().connect();
+      try{
+        await client.query('BEGIN');
+        const found=await client.query('SELECT * FROM paper_trade_records WHERE id=$1 AND user_id=$2 FOR UPDATE',[id,user.id]);
+        if(!found.rows[0]){await client.query('ROLLBACK');return res.status(404).json({ok:false,error:'Paper trade not found.'});}
+        const old=found.rows[0];
+        if(old.status!=='settled'){await client.query('ROLLBACK');return res.status(409).json({ok:false,error:'Only an already-settled trade can be corrected.'});}
+        const stake=Number(old.stake_usd),odds=Number(old.decimal_odds),payout=outcome==='win'?round(stake*odds,2):outcome==='push'?round(stake,2):0,pnl=round(payout-stake,2);
+        const upd=await client.query(`UPDATE paper_trade_records SET outcome=$1,payout_usd=$2,pnl_usd=$3,settled_at=NOW() WHERE id=$4 AND user_id=$5 RETURNING id,status,outcome,payout_usd AS "payoutUsd",pnl_usd AS "pnlUsd",settled_at AS "settledAt"`,[outcome,payout,pnl,id,user.id]);
+        await client.query(`INSERT INTO paper_trade_audit(trade_id,user_id,action,previous_state,new_state,reason) VALUES($1,$2,'corrected',$3::jsonb,$4::jsonb,$5)`,[id,user.id,JSON.stringify({outcome:old.outcome,payoutUsd:old.payout_usd,pnlUsd:old.pnl_usd}),JSON.stringify({outcome,payoutUsd:payout,pnlUsd:pnl}),reason]);
+        await client.query('COMMIT');return res.status(200).json({ok:true,trade:upd.rows[0],corrected:true,note:'Correction recorded in the paper-trade audit trail.'});
+      }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
     }
     const sport=String(body.sport||'').toLowerCase();
     const venue=String(body.venue||'manual').toLowerCase();
@@ -103,13 +121,18 @@ module.exports = async function handler(req, res) {
       if (stakeUsd>Number(limits.max_order_usd)) { await client.query('ROLLBACK'); return res.status(400).json({ok:false,error:'Stake exceeds your per-order paper limit of $'+Number(limits.max_order_usd).toFixed(2)+'.'}); }
       if (used+stakeUsd>Number(limits.max_daily_usd)) { await client.query('ROLLBACK'); return res.status(400).json({ok:false,error:'Stake would exceed your daily paper limit. Used today: $'+used.toFixed(2)+'.'}); }
       if (Number(open.rows[0].n)>=Number(limits.max_open_positions)) { await client.query('ROLLBACK'); return res.status(400).json({ok:false,error:'Maximum open paper positions reached. Settle an open position first.'}); }
+      if(body.eventId){
+        const duplicate=await client.query(`SELECT id FROM paper_trade_records WHERE user_id=$1 AND sport=$2 AND ((event_id IS NOT DISTINCT FROM $3 AND $3 IS NOT NULL) OR lower(event_label)=lower($4)) AND market_type=$5 AND lower(selection)=lower($6) AND status='open' LIMIT 1`,[user.id,sport,body.eventId?String(body.eventId).slice(0,180):null,eventLabel,marketType,selection]);
+        if(duplicate.rowCount){await client.query('ROLLBACK');return res.status(409).json({ok:false,error:'Duplicate open paper pick blocked for this event, market and selection.',existingTradeId:duplicate.rows[0].id});}
+      }
       const inserted=await client.query(`INSERT INTO paper_trade_records
-        (user_id,sport,event_id,event_label,market_type,selection,venue,model_probability,market_probability,decimal_odds,edge_pp,expected_value_pct,stake_usd,potential_payout_usd,status,data_quality,source,metadata)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'open',$15,$16,$17::jsonb)
+        (user_id,sport,event_id,event_label,market_type,selection,venue,model_probability,market_probability,decimal_odds,edge_pp,expected_value_pct,stake_usd,potential_payout_usd,status,data_quality,source,metadata,event_start_at)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'open',$15,$16,$17::jsonb,$18)
         RETURNING id,sport,event_label AS "eventLabel",selection,venue,model_probability AS "modelProbability",market_probability AS "marketProbability",
         decimal_odds AS "decimalOdds",edge_pp AS "edgePp",expected_value_pct AS "expectedValuePct",stake_usd AS "stakeUsd",
         potential_payout_usd AS "potentialPayoutUsd",status,data_quality AS "dataQuality",source,created_at AS "createdAt"`,
-        [user.id,sport,body.eventId?String(body.eventId).slice(0,180):null,eventLabel,marketType,selection,venue,modelProbability,math.marketProbability,decimalOdds,math.edgePp,math.expectedValuePct,stakeUsd,math.potentialPayoutUsd,dataQuality,source,JSON.stringify({operatorEntered:true,grade:String(body.grade||'REVIEW').slice(0,32),note:String(body.note||'').slice(0,500)})]);
+        [user.id,sport,body.eventId?String(body.eventId).slice(0,180):null,eventLabel,marketType,selection,venue,modelProbability,math.marketProbability,decimalOdds,math.edgePp,math.expectedValuePct,stakeUsd,math.potentialPayoutUsd,dataQuality,source,JSON.stringify({operatorEntered:true,grade:String(body.grade||'REVIEW').slice(0,32),note:String(body.note||'').slice(0,500)}),body.eventStartAt||null]);
+      await client.query(`INSERT INTO paper_trade_audit(trade_id,user_id,action,new_state,reason) VALUES($1,$2,'created',$3::jsonb,'Paper trade created')`,[inserted.rows[0].id,user.id,JSON.stringify({sport,eventLabel,marketType,selection,stakeUsd,decimalOdds,modelProbability})]);
       await client.query('COMMIT');
       return res.status(201).json({ok:true,trade:inserted.rows[0],calculation:math,mode:'paper',liveExecutionAvailable:false,
         note:'Paper trade recorded only. No exchange order was submitted. Market probability is raw implied probability, not no-vig. Inputs are not independently validated.'});

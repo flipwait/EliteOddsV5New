@@ -26,11 +26,14 @@ const handlers = {
   'market-match': require('../api-handlers/market-match'),
   'models': require('../api-handlers/models'),
   'opportunities': require('../api-handlers/opportunities'),
+  'opportunity-scan': require('../api-handlers/opportunity-scan'),
+  'scan-settings': require('../api-handlers/scan-settings'),
   'opportunity-history': require('../api-handlers/opportunity-history'),
   'performance': require('../api-handlers/performance'),
   'predictions': require('../api-handlers/predictions'),
   'paper-trades': require('../api-handlers/paper-trades'),
   'settle-prediction': require('../api-handlers/settle-prediction'),
+  'settle-paper-trades': require('../api-handlers/settle-paper-trades'),
   'trade': require('../api-handlers/trade'),
   'venues': require('../api-handlers/venues')
 };

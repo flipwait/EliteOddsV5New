@@ -5,10 +5,11 @@ const { assessSignal } = require('../lib/intelligence');
 const { predictProp, predictGame } = require('../lib/modelEngine');
 const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictCfbGame, predictSportProp } = require('../lib/sportModels');
 const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
-const { findMatchOdds } = require('../lib/oddsMatch');
-const ENGINE_VERSION = '5.9.0';
-const BUILD_ID = 'v5.9.0-five-sport-model-grading-paper-review-20261226';
-const BUILD_DATE = '2026-12-26';
+const { findMatchOdds, teamMatches } = require('../lib/oddsMatch');
+const { matchupForEvent } = require('../lib/espn');
+const ENGINE_VERSION = '5.11.0';
+const BUILD_ID = 'v5.11.0-espn-auto-models-nba-nfl-nhl-20261227';
+const BUILD_DATE = '2026-12-27';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function normalizeRequestBody(req) {
  let body = req && req.body;
@@ -29,6 +30,59 @@ function normalizeRequestBody(req) {
  }
  return body;
 }
+
+/**
+ * Convert the ESPN schedule-derived form summary into an explicit, auditable
+ * baseline prediction. ESPN's public site API is unofficial; therefore this
+ * feed is classified as partial (not a licensed/guaranteed provider) and can
+ * never unlock A/B grades. Venue must be confirmed by ESPN schedule data.
+ */
+function mapEspnMatchupToPrediction(sport, matchup) {
+ const key=String(sport||'').toLowerCase();
+ if(!['nba','nfl','nhl'].includes(key)) return {error:'ESPN automatic model is only configured for NBA, NFL and NHL.'};
+ if(!matchup||matchup.error||!matchup.winProb) return {error:matchup&&matchup.error||'ESPN did not return a usable form probability.'};
+ if(!matchup.venueVerified) return {error:'ESPN could not independently verify the home/away venue; refusing to assign sides.'};
+ const homeN=Number(matchup.homeL10&&matchup.homeL10.n)||0;
+ const awayN=Number(matchup.awayL10&&matchup.awayL10.n)||0;
+ const homeAllN=Number(matchup.homeAllL10&&matchup.homeAllL10.n)||0;
+ const awayAllN=Number(matchup.awayAllL10&&matchup.awayAllL10.n)||0;
+ const sampleSize=Math.min(homeN||homeAllN,awayN||awayAllN);
+ const hp=Number(matchup.winProb.homeWinProb);
+ const ap=Number(matchup.winProb.awayWinProb);
+ if(!Number.isFinite(hp)||!Number.isFinite(ap)||hp<=0||hp>=1||ap<=0||ap>=1||Math.abs((hp+ap)-1)>.015) return {error:'ESPN form output failed probability validation.'};
+ const formQuality=String(matchup.formQuality||'none');
+ const prediction={
+  available:true,
+  model:`eliteodds-${key}-espn-form-baseline-v1`,
+  homeWinProbability:Number(hp.toFixed(4)),
+  awayWinProbability:Number(ap.toFixed(4)),
+  confidence:Math.round(clamp(42+Math.min(sampleSize,10)*1.5,42,57)),
+  sampleSize,
+  formQuality,
+  featureAdjustments:{
+   homeLast10:matchup.homeL10||null,awayLast10:matchup.awayL10||null,
+   homeLast5:matchup.homeL5||null,awayLast5:matchup.awayL5||null,
+   homeRestDays:matchup.homeRestDays??null,awayRestDays:matchup.awayRestDays??null,
+   headToHead:matchup.h2h||null,logit:matchup.winProb.logit??null,components:matchup.winProb.parts||[]
+  },
+  assumptions:['ESPN schedule-derived recent form and home/away splits','ESPN-confirmed venue required','No unverified injury, lineup, QB or goalie adjustment is applied','Baseline is not independently calibrated or validated'],
+  warning:'ESPN public site endpoints are unofficial and may change. This form baseline is not a trained or validated betting probability; A/B grades remain disabled.'
+ };
+ return {
+  prediction,sampleSize,dataQuality:'partial',
+  dataContext:{sport:key,provider:'ESPN public site API (unofficial)',providerStatus:'unofficial_public_endpoint',sourceUrl:'https://site.api.espn.com/apis/site/v2/sports/'+({nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl'}[key])+'/teams',fetchedAt:matchup.fetchedAt||new Date().toISOString(),home:{team:matchup.homeName,last10:matchup.homeL10||null,last5:matchup.homeL5||null,restDays:matchup.homeRestDays??null},away:{team:matchup.awayName,last10:matchup.awayL10||null,last5:matchup.awayL5||null,restDays:matchup.awayRestDays??null},headToHead:matchup.h2h||null,venueVerified:true,venueSource:matchup.venueSource||'espn-schedule',formQuality,formNote:matchup.formNote||null,formPriorSeason:!!matchup.formPriorSeason,latestGameStart:matchup.espnGameStart||null}
+ };
+}
+
+async function buildEspnPrediction(sport,b){
+ const home=String(b.homeTeam||b.home||'').trim(),away=String(b.awayTeam||b.away||'').trim();
+ if(!home||!away)return {error:'homeTeam and awayTeam are required for automatic ESPN model inputs.'};
+ const matchup=await matchupForEvent(sport,`${away} at ${home}`);
+ if(!matchup||matchup.error)return {error:'ESPN matchup data could not be retrieved.',details:matchup&&matchup.error||null};
+ if(!teamMatches(matchup.homeName,home)||!teamMatches(matchup.awayName,away))return {error:'ESPN matchup teams or venue do not match the requested home/away teams.',details:{requested:{home,away},matched:{home:matchup.homeName,away:matchup.awayName},venueSource:matchup.venueSource||null}};
+ return mapEspnMatchupToPrediction(sport,matchup);
+}
+
 function versionInfo() {
  return { version: ENGINE_VERSION, buildId: BUILD_ID, buildDate: BUILD_DATE };
 }
@@ -94,7 +148,7 @@ async function buildCollegePrediction(type,b){
 
 module.exports=async function(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
- if(req.method==='GET') return res.status(200).json({ok:true,...versionInfo(),engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticProviderMatchups:['cbb','cfb'],manualFeatureModels:['nba','nfl','nhl'],markets:['moneyline','spread','total','player_prop'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'Five transparent sport-specific baseline models are available. CBB/CFB use provider-backed team ratings; NBA/NFL/NHL require sourced comparable ratings and verified feature inputs. Baselines are not trained or independently validated. A/B grades remain disabled; caller-supplied validation flags are ignored.'});
+ if(req.method==='GET') return res.status(200).json({ok:true,...versionInfo(),engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticDataMatchups:['nba','nfl','nhl','cbb','cfb'],providerBackedMatchups:['cbb','cfb'],unofficialEspnFormMatchups:['nba','nfl','nhl'],manualFeatureModels:[],markets:['moneyline','spread','total','player_prop'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'Five transparent baseline models are available. CBB/CFB use college data adapters; NBA/NFL/NHL use ESPN public schedule-derived form data when venue and teams match. ESPN is unofficial and classified partial. Baselines are not trained or independently validated. A/B grades remain disabled; caller-supplied validation flags are ignored.'});
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST or GET only.'});
  const b=normalizeRequestBody(req); let prediction=null; let dataContext=null; let evaluationInput={...b,modelValidated:false};
  try{
@@ -113,9 +167,16 @@ module.exports=async function(req,res){
    evaluationInput={...b,marketProbability:selectedMarketProbability,modelProbability:built.modelProbability,dataQuality:built.dataQuality,sampleSize:built.sampleSize,modelValidated:false};
    dataContext={...dataContext,market:marketContext};
   } else if(type==='prop'&&Array.isArray(b.samples)) prediction=predictProp(b);
-  else if(type==='nba-game')prediction=predictNbaGame(b);
-  else if(type==='nfl-game')prediction=predictNflGame(b);
-  else if(type==='nhl-game')prediction=predictNhlGame(b);
+  else if(['nba-game','nfl-game','nhl-game'].includes(type)) {
+   const sport=type.slice(0,3);
+   if(num(b.homeRating)!=null&&num(b.awayRating)!=null) prediction=sport==='nba'?predictNbaGame(b):sport==='nfl'?predictNflGame(b):predictNhlGame(b);
+   else {
+    const built=await buildEspnPrediction(sport,b);
+    if(built.error)return res.status(422).json({ok:false,...versionInfo(),error:built.error,details:built.details||null});
+    prediction=built.prediction;dataContext=built.dataContext;
+    evaluationInput={...b,dataQuality:built.dataQuality,sampleSize:built.sampleSize,modelValidated:false};
+   }
+  }
   else if(type==='game')prediction=predictGame(b);
   else if(['nba-prop','nfl-prop','nhl-prop'].includes(type))prediction=predictSportProp(type.slice(0,3),b);
   if (!prediction && !['cbb-game','cfb-game','prop','nba-game','nfl-game','nhl-game','game','nba-prop','nfl-prop','nhl-prop'].includes(type)) {
@@ -156,7 +217,7 @@ module.exports=async function(req,res){
    const user=await getUser(req); if(!user)return res.status(401).json({ok:false,error:'Sign in required to save a prediction.'});
    saved=await savePrediction({sport:b.sport||String(b.type||'').split('-')[0]||'unknown',model:prediction.model,marketType:b.marketType||type,eventId:b.eventId,subject:b.subject||b.playerName||[b.homeTeam||b.home,b.awayTeam||b.away].filter(Boolean).join(' vs '),selection:b.selection||'home',input:b,prediction,modelProbability:selected,marketProbability:result.marketProbability,projection:prediction.projection,line:prediction.line,confidence:prediction.confidence,dataQuality:evaluationInput.dataQuality||'unverified',grade:result.grade});
   }
-  return res.status(200).json({ok:true,...versionInfo(),generatedAt:new Date().toISOString(),prediction,evaluation:result,signal,dataContext,audit:{sport:b.sport||type.split('-')[0],selection:b.selection||'home',marketType:b.marketType||type,operatorSource:b.ratingSource||b.sourceUrl||null,inputs:{homeTeam:b.homeTeam||b.home||null,awayTeam:b.awayTeam||b.away||null,homeRating:b.homeRating??null,awayRating:b.awayRating??null,homeAdvantage:b.homeAdvantage??null,restDiff:b.restDiff??null,formDiff:b.formDiff??null,paceDiff:b.paceDiff??null,injuryRatingDiff:b.injuryRatingDiff??null,specialTeamsDiff:b.specialTeamsDiff??null,quarterbackRatingDiff:b.quarterbackRatingDiff??null,goalieRatingDiff:b.goalieRatingDiff??null,efficiencyDiff:b.efficiencyDiff??null,scheduleStrengthDiff:b.scheduleStrengthDiff??null,line:b.line??null,seasonAverage:b.seasonAverage??null,samples:b.samples??null},dataQuality:evaluationInput.dataQuality||'unverified',sampleSize:evaluationInput.sampleSize||0},persistence:saved?'saved':'not_saved',predictionId:saved&&saved.id});
+  return res.status(200).json({ok:true,...versionInfo(),generatedAt:new Date().toISOString(),prediction,evaluation:result,signal,dataContext,audit:{sport:b.sport||type.split('-')[0],selection:b.selection||'home',marketType:b.marketType||type,operatorSource:b.ratingSource||b.sourceUrl||null,inputs:{homeTeam:b.homeTeam||b.home||null,awayTeam:b.awayTeam||b.away||null,homeRating:b.homeRating??null,awayRating:b.awayRating??null,homeAdvantage:b.homeAdvantage??null,restDiff:b.restDiff??null,formDiff:b.formDiff??null,paceDiff:b.paceDiff??null,injuryRatingDiff:b.injuryRatingDiff??null,specialTeamsDiff:b.specialTeamsDiff??null,quarterbackRatingDiff:b.quarterbackRatingDiff??null,goalieRatingDiff:b.goalieRatingDiff??null,efficiencyDiff:b.efficiencyDiff??null,scheduleStrengthDiff:b.scheduleStrengthDiff??null,line:b.line??null,seasonAverage:b.seasonAverage??null,samples:b.samples??null},dataQuality:evaluationInput.dataQuality||'unverified',sampleSize:evaluationInput.sampleSize||0},dataFreshness:{statisticsFetchedAt:dataContext?.fetchedAt||dataContext?.home?.fetchedAt||null,oddsFetchedAt:dataContext?.market?.fetchedAt||null,oddsLastBookUpdate:dataContext?.market?.latestBookUpdate||null,generatedAt:new Date().toISOString()},persistence:saved?'saved':'not_saved',predictionId:saved&&saved.id});
  }catch(e){
   const status=e.status===503?503:e.status===429?429:502;
   return res.status(status).json({ok:false,...versionInfo(),error:status===503?e.message:'Prediction engine could not retrieve or evaluate the requested data.',sport:b.sport||null,checkedAt:new Date().toISOString()});
@@ -171,3 +232,5 @@ module.exports.deriveModelProbability=(prediction,selection='home')=>{
  return null;
 };
 module.exports.buildCollegePrediction=buildCollegePrediction;
+module.exports.mapEspnMatchupToPrediction=mapEspnMatchupToPrediction;
+module.exports.buildEspnPrediction=buildEspnPrediction;

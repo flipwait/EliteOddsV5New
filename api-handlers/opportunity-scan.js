@@ -1,0 +1,100 @@
+'use strict';
+const { query } = require('../lib/db');
+const { getUser } = require('../lib/auth');
+const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
+const { predictCbbGame, predictCfbGame } = require('../lib/sportModels');
+const { implied, teamMatches } = require('../lib/oddsMatch');
+const { matchupForEvent } = require('../lib/espn');
+const SPORTS = { nba:'basketball_nba', nfl:'americanfootball_nfl', nhl:'icehockey_nhl', cbb:'basketball_ncaab', cfb:'americanfootball_ncaaf' };
+function median(a){const x=a.slice().sort((m,n)=>m-n),k=Math.floor(x.length/2);return x.length?(x.length%2?x[k]:(x[k-1]+x[k])/2):null;}
+function eventMarket(event){
+ const vals=[]; let homePrice=null,awayPrice=null; let latest=null;
+ for(const book of event.bookmakers||[]){
+  const m=(book.markets||[]).find(x=>x.key==='h2h'); if(!m)continue;
+  const h=(m.outcomes||[]).find(x=>teamMatches(x.name,event.home_team));
+  const a=(m.outcomes||[]).find(x=>teamMatches(x.name,event.away_team));
+  if(!h||!a)continue; const hp=implied(h.price),ap=implied(a.price); if(hp==null||ap==null||hp+ap<=0)continue;
+  vals.push(hp/(hp+ap)); if(homePrice==null){homePrice=h.price;awayPrice=a.price;} if(book.last_update&&(!latest||book.last_update>latest))latest=book.last_update;
+ }
+ return {probability:median(vals),bookmakerCount:vals.length,homePrice,awayPrice,latest};
+}
+async function oddsEvents(sport,key){
+ const u=new URL(`https://api.the-odds-api.com/v4/sports/${SPORTS[sport]}/odds`);
+ u.searchParams.set('regions','us');u.searchParams.set('markets','h2h');u.searchParams.set('oddsFormat','american');u.searchParams.set('dateFormat','iso');
+ const r=await fetch(u,{headers:{Accept:'application/json','x-api-key':key},signal:AbortSignal.timeout(15000)});
+ if(!r.ok){const e=new Error(`The Odds API ${sport.toUpperCase()} returned HTTP ${r.status}`);e.status=r.status;throw e;}
+ const d=await r.json();return Array.isArray(d)?d:[];
+}
+module.exports=async function(req,res){
+ res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+ if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST only.'});
+ let user=null;try{user=await getUser(req);}catch(_){}
+ const admin=!!process.env.ELITEODDS_ADMIN_KEY&&req.headers['x-admin-key']===process.env.ELITEODDS_ADMIN_KEY;
+ if(!user&&!admin)return res.status(401).json({ok:false,error:'Sign in required.'});
+ const key=process.env.THE_ODDS_API_KEY||process.env.ODDS_API_KEY;
+ if(!key)return res.status(503).json({ok:false,error:'The Odds API key is not configured.'});
+ const selected=Array.isArray(req.body?.sports)?req.body.sports.map(x=>String(x).toLowerCase()).filter(x=>SPORTS[x]):Object.keys(SPORTS);
+ if(!selected.length)return res.status(400).json({ok:false,error:'No supported sports selected.'});
+ const now=new Date();const summary={sportsScanned:[],eventsChecked:0,opportunitiesSaved:0,modelCoverage:{providerBacked:0,espnFormBacked:0,marketOnlyReview:0},warnings:[]};
+ try{
+  const college={};
+  for(const s of selected){
+   let events=[];
+   try{events=await oddsEvents(s,key);}catch(e){summary.warnings.push(e.message);continue;}
+   summary.sportsScanned.push(s);summary.eventsChecked+=events.length;
+   if((s==='cbb'||s==='cfb')&&!college[s]){try{college[s]=await getCollegeSeason(s,{});}catch(e){summary.warnings.push(`${s.toUpperCase()} model data unavailable: ${e.message}`);}}
+   for(const ev of events){
+    if(!ev.home_team||!ev.away_team||!ev.id)continue;
+    const start=Date.parse(ev.commence_time||'');if(Number.isFinite(start)&&start<Date.now()-6*60*60*1000)continue;
+    const market=eventMarket(ev);let modelProb=null,modelName=null,dataQuality='unverified',sampleSize=0,modelData=null;
+    if(college[s]){
+     const h=findTeamMetrics(college[s],ev.home_team),a=findTeamMetrics(college[s],ev.away_team);
+     if(h&&a){
+      const input={homeRating:h.rating,awayRating:a.rating,homeAdvantage:s==='cbb'?35:48};
+      if(s==='cbb'&&Number.isFinite(Number(h.netRating))&&Number.isFinite(Number(a.netRating)))input.efficiencyDiff=Number(h.netRating)-Number(a.netRating);
+      const pred=s==='cbb'?predictCbbGame(input):predictCfbGame(input);
+      modelProb=Number(pred.homeWinProbability);modelName=pred.model||`eliteodds-${s}-rating-baseline`;dataQuality='verified';sampleSize=Math.min(Number(h.games)||0,Number(a.games)||0);
+      modelData={prediction:pred,home:{rating:h.rating,games:h.games,netRating:h.netRating??null},away:{rating:a.rating,games:a.games,netRating:a.netRating??null},provider:college[s].provider,season:college[s].season,fetchedAt:college[s].fetchedAt,coverageWarning:college[s].coverageWarning||null};
+     }
+    } else if(['nba','nfl','nhl'].includes(s)) {
+     try {
+      const m=await matchupForEvent(s,`${ev.away_team} at ${ev.home_team}`);
+      if(m&&!m.error&&m.winProb&&m.venueVerified&&teamMatches(m.homeName,ev.home_team)&&teamMatches(m.awayName,ev.away_team)) {
+       const hp=Number(m.winProb.homeWinProb),ap=Number(m.winProb.awayWinProb);
+       if(Number.isFinite(hp)&&Number.isFinite(ap)&&hp>0&&hp<1&&Math.abs(hp+ap-1)<0.015) {
+        modelProb=hp;modelName=`eliteodds-${s}-espn-form-baseline-v1`;dataQuality='partial';
+        const hn=Number(m.homeL10&&m.homeL10.n)||Number(m.homeAllL10&&m.homeAllL10.n)||0;
+        const an=Number(m.awayL10&&m.awayL10.n)||Number(m.awayAllL10&&m.awayAllL10.n)||0;
+        sampleSize=Math.min(hn,an);
+        modelData={model:modelName,homeWinProbability:hp,awayWinProbability:ap,home:{team:m.homeName,last10:m.homeL10||null,last5:m.homeL5||null,restDays:m.homeRestDays??null},away:{team:m.awayName,last10:m.awayL10||null,last5:m.awayL5||null,restDays:m.awayRestDays??null},headToHead:m.h2h||null,formQuality:m.formQuality||'unknown',formNote:m.formNote||null,venueVerified:true,provider:'ESPN public site API (unofficial)',providerStatus:'unofficial_public_endpoint',fetchedAt:m.fetchedAt||new Date().toISOString(),warning:'Unvalidated ESPN form baseline. No injury, lineup, QB or goalie adjustment is applied.'};
+       }
+      }
+     } catch(e) { summary.warnings.push(`${s.toUpperCase()} ESPN model unavailable for ${ev.away_team} at ${ev.home_team}: ${e.message}`); }
+    }
+    const marketHome=market.probability==null?null:Number(market.probability.toFixed(4));
+    for(const side of ['home','away']){
+     const selectedModel=modelProb==null?null:(side==='home'?modelProb:Number((1-modelProb).toFixed(4)));
+     const marketProb=marketHome==null?null:(side==='home'?marketHome:Number((1-marketHome).toFixed(4)));
+     const edge=selectedModel==null||marketProb==null?null:Number(((selectedModel-marketProb)*100).toFixed(2));
+     const grade='REVIEW';
+     const status='review';
+     const selectedTeam=side==='home'?ev.home_team:ev.away_team;
+     const opportunityKey=`auto:${s}:${ev.id}:moneyline:${side}`;
+     const eventName=`${ev.away_team} at ${ev.home_team}`;
+     const explanation={modelName,modelData,selection:side,selectedTeam,market:{provider:'The Odds API',market:'h2h',noVigHomeProbability:marketHome,noVigSelectedProbability:marketProb,bookmakerCount:market.bookmakerCount,latestBookUpdate:market.latest,selectedAmericanPrice:side==='home'?market.homePrice:market.awayPrice},edgePp:edge,reason:modelProb==null?'No sufficiently matched provider-backed model data is available for this event.':'Baseline model is not independently calibrated; review only.',commenceTime:ev.commence_time,statisticsFetchedAt:modelData?.fetchedAt||null,oddsFetchedAt:now.toISOString(),sampleSize};
+     await query(`INSERT INTO elite_opportunities(opportunity_key,sport,market_type,event_id,event_name,subject,selection,grade,score,model_probability,market_probability,edge_pp,market_price,smart_money,data_quality,source,status,explanation,expires_at)
+       VALUES($1,$2,'moneyline',$3,$4,$4,$5,$6,NULL,$7,$8,$9,$10,'NEUTRAL',$11,'The Odds API + provider model',$12,$13::jsonb,$14)
+       ON CONFLICT(opportunity_key) DO UPDATE SET selection=EXCLUDED.selection,model_probability=EXCLUDED.model_probability,market_probability=EXCLUDED.market_probability,edge_pp=EXCLUDED.edge_pp,market_price=EXCLUDED.market_price,data_quality=EXCLUDED.data_quality,status=EXCLUDED.status,source=EXCLUDED.source,explanation=EXCLUDED.explanation,expires_at=EXCLUDED.expires_at,updated_at=NOW()
+       RETURNING id`,[opportunityKey,s,String(ev.id),eventName,selectedTeam,grade,selectedModel,marketProb,edge,side==='home'?market.homePrice:market.awayPrice,dataQuality,status,JSON.stringify(explanation),ev.commence_time||null]);
+     summary.opportunitiesSaved++;
+    }
+    if(modelProb==null)summary.modelCoverage.marketOnlyReview++;else if(['nba','nfl','nhl'].includes(s))summary.modelCoverage.espnFormBacked++;else summary.modelCoverage.providerBacked++;
+   }
+  }
+  if(user)await query(`INSERT INTO eo_scan_runs(user_id,mode,sports,events_checked,opportunities_saved,warnings,completed_at) VALUES($1,'manual',$2,$3,$4,$5::jsonb,NOW())`,[user.id,selected,summary.eventsChecked,summary.opportunitiesSaved,JSON.stringify(summary.warnings)]);
+  return res.status(200).json({ok:true,mode:'manual',startedAt:now.toISOString(),completedAt:new Date().toISOString(),...summary,note:'Scanned upcoming sportsbook moneylines. NBA/NFL/NHL use ESPN schedule-derived form when venue and team matching pass; ESPN is unofficial and classified partial. CBB/CFB use their college data adapters. Every generated item remains REVIEW because baselines are not independently validated. No bets were placed.'});
+ }catch(e){return res.status(503).json({ok:false,error:'Opportunity scan could not complete.',detail:e.message,partial:summary});}
+};
+
+module.exports.eventMarket=eventMarket;
+module.exports.median=median;
