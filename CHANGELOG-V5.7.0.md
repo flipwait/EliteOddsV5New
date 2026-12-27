@@ -12,3 +12,14 @@ Set `ELITEODDS_CREDENTIALS_KEY` to a 64-character hexadecimal value (32 random b
 
 ## Existing database
 Uses the existing `exchange_connections` table from prior migrations. No new migration is required.
+
+
+## V5.7.2 — Polymarket US authentication verification
+
+- Added a read-only Polymarket US **Test Connection** action.
+- Signs requests using Ed25519 according to the official Polymarket US authentication reference.
+- Verifies credentials using `GET /v1/portfolio/positions`; no order or trade endpoints are called.
+- Persists verification status inside the existing AES-256-GCM encrypted credential payload; no database migration required.
+- Exchange status now distinguishes **Credentials saved** from **Connected**.
+- Kalshi verification remains a follow-on item.
+- Live and automatic trading remain locked.
