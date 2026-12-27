@@ -194,3 +194,16 @@ See `QUICKSTART-4.4.md` for local setup, environment configuration, migration or
 - Added HttpOnly session-cookie login gate and sign-out control to the V5 interface.
 - Reuses existing eo_users and user_sessions tables; no new migration required.
 - Discord OAuth is not included in this release; it remains the next authentication phase.
+
+
+## EliteOdds V5.9.0 — five-sport prediction lab
+
+- The main dashboard includes a **Prediction Lab** for NBA, NFL, NHL, CBB and CFB matchup baselines, plus NBA/NFL/NHL player-prop baselines using user-supplied game-log samples.
+- CBB/CFB matchup runs use the existing provider-backed college team data adapter. NBA/NFL/NHL matchup runs require comparable numeric ratings and sourced optional adjustments (rest/form, pace, QB, goalie, special teams, injuries where relevant).
+- The engine derives the selected probability from its model output; a caller cannot override that probability with an arbitrary `modelProbability` field.
+- A matching Odds API moneyline is used when an exact upcoming event is found. Otherwise market probability remains unavailable unless the operator enters a no-vig probability. No market is invented.
+- The Prediction Lab saves runs to prediction history when authenticated and the existing database is configured. It displays the generation timestamp, source note, inputs, provider context, model output, grade and grade reasons. It can transfer a selected result into the existing paper ledger; odds and stake must still be entered manually.
+- **A / ELITE and B / GOOD remain disabled.** The present models are transparent baselines, not trained and independently validated betting models. Grades are REVIEW or NO BET until a separate validation/calibration process supports stronger grades. Manual paper results do not automatically count as validated model outcomes.
+- No new database migration or environment variable is required. Existing migrations 001–007 and current environment variables are retained. Live trading remains hard-locked.
+
+See `V5.9.0-CHANGELOG.md` for details. Regression suite: `npm test`.

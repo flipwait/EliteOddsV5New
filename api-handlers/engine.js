@@ -6,8 +6,8 @@ const { predictProp, predictGame } = require('../lib/modelEngine');
 const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictCfbGame, predictSportProp } = require('../lib/sportModels');
 const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
 const { findMatchOdds } = require('../lib/oddsMatch');
-const ENGINE_VERSION = '5.7.0';
-const BUILD_ID = 'v5.7.0-market-match-and-exchange-connections-20261226';
+const ENGINE_VERSION = '5.9.0';
+const BUILD_ID = 'v5.9.0-five-sport-model-grading-paper-review-20261226';
 const BUILD_DATE = '2026-12-26';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function normalizeRequestBody(req) {
@@ -76,7 +76,8 @@ async function buildCollegePrediction(type,b){
  if(!home||!away) return { error:'One or both teams could not be matched to the provider season data.',details:{homeFound:Boolean(home),awayFound:Boolean(away),season:seasonData.season,provider:seasonData.provider,fetchedAt:seasonData.fetchedAt} };
  const modelInput={
   homeRating:home.rating,awayRating:away.rating,
-  homeAdvantage:num(b.homeAdvantage),restDiff:num(b.restDiff),formDiff:num(b.formDiff)
+  homeAdvantage:num(b.homeAdvantage),restDiff:num(b.restDiff),formDiff:num(b.formDiff),
+  scheduleStrengthDiff:num(b.scheduleStrengthDiff),quarterbackRatingDiff:num(b.quarterbackRatingDiff)
  };
  if(sport==='cbb'&&num(home.netRating)!=null&&num(away.netRating)!=null){
   modelInput.efficiencyDiff=clamp(Number(home.netRating)-Number(away.netRating),-80,80);
@@ -93,7 +94,7 @@ async function buildCollegePrediction(type,b){
 
 module.exports=async function(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
- if(req.method==='GET') return res.status(200).json({ok:true,...versionInfo(),engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticProviderMatchups:['cbb','cfb'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'CBB/CFB use provider-backed ratings; market matching supports team aliases and optional scheduled start-time disambiguation. All baseline models remain REVIEW until independently validated; caller-supplied modelValidated flags are ignored.'});
+ if(req.method==='GET') return res.status(200).json({ok:true,...versionInfo(),engine:'eliteodds-five-sport-baseline-v2',supportedSports:['nba','nfl','nhl','cbb','cfb'],automaticProviderMatchups:['cbb','cfb'],manualFeatureModels:['nba','nfl','nhl'],markets:['moneyline','spread','total','player_prop'],grades:['A / ELITE','B / GOOD','REVIEW','NO BET'],note:'Five transparent sport-specific baseline models are available. CBB/CFB use provider-backed team ratings; NBA/NFL/NHL require sourced comparable ratings and verified feature inputs. Baselines are not trained or independently validated. A/B grades remain disabled; caller-supplied validation flags are ignored.'});
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST or GET only.'});
  const b=normalizeRequestBody(req); let prediction=null; let dataContext=null; let evaluationInput={...b,modelValidated:false};
  try{
@@ -120,6 +121,31 @@ module.exports=async function(req,res){
   if (!prediction && !['cbb-game','cfb-game','prop','nba-game','nfl-game','nhl-game','game','nba-prop','nfl-prop','nhl-prop'].includes(type)) {
    return res.status(400).json({ok:false,...versionInfo(),error:'Unsupported prediction type.',receivedType:type});
   }
+  // Derive the selected side probability from the actual model output. Never
+  // trust a caller-supplied modelProbability when a model prediction exists.
+  const selection=String(b.selection||'home').toLowerCase();
+  if (prediction && prediction.available) {
+   evaluationInput.modelProbability=module.exports.deriveModelProbability(prediction,selection);
+   evaluationInput.sampleSize=Number(evaluationInput.sampleSize ?? prediction.sampleSize ?? b.sampleSize ?? 0);
+   evaluationInput.dataQuality=evaluationInput.dataQuality || b.dataQuality || 'unverified';
+  }
+  // Attempt exact sportsbook event matching for every supported sport when
+  // the caller supplied both team names; missing markets remain null.
+  if (!dataContext?.market && b.homeTeam && b.awayTeam) {
+   const sportKey=String(b.sport||type.split('-')[0]||'').toLowerCase();
+   if (['nba','nfl','nhl','cbb','cfb'].includes(sportKey)) {
+    try {
+     const market=await findMatchOdds(sportKey,b.homeTeam,b.awayTeam,{commenceTime:b.commenceTime||b.eventTime||null});
+     dataContext={...(dataContext||{}),market};
+     if (market?.available) {
+      evaluationInput.marketProbability=selection==='away'?1-market.homeProbability:market.homeProbability;
+      evaluationInput.marketQuality=100;
+     }
+    } catch (e) {
+     dataContext={...(dataContext||{}),market:{available:false,reason:e.message}};
+    }
+   }
+  }
   const result=evaluate(evaluationInput,prediction);
   const selected=result.modelProbability;
   const marketAgeMinutes=dataContext?.market?.available&&dataContext.market.latestBookUpdate
@@ -128,9 +154,9 @@ module.exports=async function(req,res){
   let saved=null;
   if(b.save===true&&prediction&&prediction.available&&process.env.DATABASE_URL){
    const user=await getUser(req); if(!user)return res.status(401).json({ok:false,error:'Sign in required to save a prediction.'});
-   saved=await savePrediction({sport:b.sport||String(b.type||'').split('-')[0]||'unknown',model:prediction.model,marketType:b.marketType||type,eventId:b.eventId,subject:b.subject||[b.homeTeam||b.home,b.awayTeam||b.away].filter(Boolean).join(' vs '),selection:b.selection||'home',input:b,prediction,modelProbability:selected,marketProbability:result.marketProbability,projection:prediction.projection,line:prediction.line,confidence:prediction.confidence,dataQuality:evaluationInput.dataQuality||'unverified',grade:result.grade});
+   saved=await savePrediction({sport:b.sport||String(b.type||'').split('-')[0]||'unknown',model:prediction.model,marketType:b.marketType||type,eventId:b.eventId,subject:b.subject||b.playerName||[b.homeTeam||b.home,b.awayTeam||b.away].filter(Boolean).join(' vs '),selection:b.selection||'home',input:b,prediction,modelProbability:selected,marketProbability:result.marketProbability,projection:prediction.projection,line:prediction.line,confidence:prediction.confidence,dataQuality:evaluationInput.dataQuality||'unverified',grade:result.grade});
   }
-  return res.status(200).json({ok:true,...versionInfo(),prediction,evaluation:result,signal,dataContext,persistence:saved?'saved':'not_saved',predictionId:saved&&saved.id});
+  return res.status(200).json({ok:true,...versionInfo(),generatedAt:new Date().toISOString(),prediction,evaluation:result,signal,dataContext,audit:{sport:b.sport||type.split('-')[0],selection:b.selection||'home',marketType:b.marketType||type,operatorSource:b.ratingSource||b.sourceUrl||null,inputs:{homeTeam:b.homeTeam||b.home||null,awayTeam:b.awayTeam||b.away||null,homeRating:b.homeRating??null,awayRating:b.awayRating??null,homeAdvantage:b.homeAdvantage??null,restDiff:b.restDiff??null,formDiff:b.formDiff??null,paceDiff:b.paceDiff??null,injuryRatingDiff:b.injuryRatingDiff??null,specialTeamsDiff:b.specialTeamsDiff??null,quarterbackRatingDiff:b.quarterbackRatingDiff??null,goalieRatingDiff:b.goalieRatingDiff??null,efficiencyDiff:b.efficiencyDiff??null,scheduleStrengthDiff:b.scheduleStrengthDiff??null,line:b.line??null,seasonAverage:b.seasonAverage??null,samples:b.samples??null},dataQuality:evaluationInput.dataQuality||'unverified',sampleSize:evaluationInput.sampleSize||0},persistence:saved?'saved':'not_saved',predictionId:saved&&saved.id});
  }catch(e){
   const status=e.status===503?503:e.status===429?429:502;
   return res.status(status).json({ok:false,...versionInfo(),error:status===503?e.message:'Prediction engine could not retrieve or evaluate the requested data.',sport:b.sport||null,checkedAt:new Date().toISOString()});
@@ -138,4 +164,10 @@ module.exports=async function(req,res){
 };
 module.exports.normalizeRequestBody=normalizeRequestBody;
 module.exports.evaluate=evaluate;
+module.exports.deriveModelProbability=(prediction,selection='home')=>{
+ const side=String(selection||'home').toLowerCase();
+ if(prediction&&Number.isFinite(Number(prediction.homeWinProbability)))return side==='away'?Number(prediction.awayWinProbability):Number(prediction.homeWinProbability);
+ if(prediction&&Number.isFinite(Number(prediction.overProbability)))return ['under','u'].includes(side)?Number(prediction.underProbability):Number(prediction.overProbability);
+ return null;
+};
 module.exports.buildCollegePrediction=buildCollegePrediction;
