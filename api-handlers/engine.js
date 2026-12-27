@@ -7,9 +7,9 @@ const { predictNbaGame, predictNflGame, predictNhlGame, predictCbbGame, predictC
 const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
 const { findMatchOdds, teamMatches } = require('../lib/oddsMatch');
 const { matchupForEvent } = require('../lib/espn');
-const ENGINE_VERSION = '5.11.0';
-const BUILD_ID = 'v5.11.0-espn-auto-models-nba-nfl-nhl-20261227';
-const BUILD_DATE = '2026-12-27';
+const ENGINE_VERSION = '5.11.1';
+const BUILD_ID = 'v5.11.1-opportunity-row-details-scan-diagnostics-20261226';
+const BUILD_DATE = '2026-12-26';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function normalizeRequestBody(req) {
  let body = req && req.body;

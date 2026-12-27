@@ -91,7 +91,7 @@ module.exports=async function(req,res){
     if(modelProb==null)summary.modelCoverage.marketOnlyReview++;else if(['nba','nfl','nhl'].includes(s))summary.modelCoverage.espnFormBacked++;else summary.modelCoverage.providerBacked++;
    }
   }
-  if(user)await query(`INSERT INTO eo_scan_runs(user_id,mode,sports,events_checked,opportunities_saved,warnings,completed_at) VALUES($1,'manual',$2,$3,$4,$5::jsonb,NOW())`,[user.id,selected,summary.eventsChecked,summary.opportunitiesSaved,JSON.stringify(summary.warnings)]);
+  if(user){try{await query(`INSERT INTO eo_scan_runs(user_id,mode,sports,events_checked,opportunities_saved,warnings,completed_at) VALUES($1,'manual',$2,$3,$4,$5::jsonb,NOW())`,[user.id,selected,summary.eventsChecked,summary.opportunitiesSaved,JSON.stringify(summary.warnings)]);}catch(e){summary.warnings.push(`Scan results were saved, but scan-audit logging failed: ${e.message}. Check that migration 008_opportunity_automation_audit.sql has been run once.`);}}
   return res.status(200).json({ok:true,mode:'manual',startedAt:now.toISOString(),completedAt:new Date().toISOString(),...summary,note:'Scanned upcoming sportsbook moneylines. NBA/NFL/NHL use ESPN schedule-derived form when venue and team matching pass; ESPN is unofficial and classified partial. CBB/CFB use their college data adapters. Every generated item remains REVIEW because baselines are not independently validated. No bets were placed.'});
  }catch(e){return res.status(503).json({ok:false,error:'Opportunity scan could not complete.',detail:e.message,partial:summary});}
 };
