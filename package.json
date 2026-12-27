@@ -1,8 +1,8 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.7.2",
-  "description": "EliteOdds five-sport engine with authenticated Polymarket US connection verification",
+  "version": "5.8.0",
+  "description": "EliteOdds five-sport platform with durable authenticated paper trading and locked live execution",
   "dependencies": {
     "pg": "^8.16.3"
   },
@@ -13,7 +13,8 @@
     "test:engine-college": "node scripts/test-engine-college.js",
     "test:market-match": "node scripts/test-market-match.js",
     "test:connections": "node scripts/test-connections.js",
-    "test": "npm run check && npm run test:edge && npm run test:snapshots && npm run test:engine-college && npm run test:market-match && npm run test:connections"
+    "test": "npm run check && npm run test:edge && npm run test:snapshots && npm run test:engine-college && npm run test:market-match && npm run test:connections && npm run test:paper-trades",
+    "test:paper-trades": "node scripts/test-paper-trades.js"
   },
   "engines": {
     "node": ">=20"

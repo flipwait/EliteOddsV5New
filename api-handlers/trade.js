@@ -129,8 +129,8 @@ module.exports = async function handler(req, res) {
 
   const body = await parseBody(req);
   const mode = normalizeMode(body);
-  if (mode === 'live') {
-    return res.status(423).json({ ok: false, mode: 'live', live: false, error: 'Live execution is disabled in this build. Multi-user authentication, tenant-scoped opportunity publishing, order reconciliation, risk enforcement and exchange-specific validation must be completed and independently tested first.' });
+  if (mode !== 'paper' && mode !== 'dry-run') {
+    return res.status(423).json({ ok: false, mode, live: false, error: 'Platform safety lock: only dry-run previews and the authenticated paper-trading ledger are available. Live and automatic exchange orders are disabled.' });
   }
 
   const venue = String(body.venue || 'polymarket').toLowerCase();

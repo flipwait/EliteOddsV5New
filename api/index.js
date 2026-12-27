@@ -29,6 +29,7 @@ const handlers = {
   'opportunity-history': require('../api-handlers/opportunity-history'),
   'performance': require('../api-handlers/performance'),
   'predictions': require('../api-handlers/predictions'),
+  'paper-trades': require('../api-handlers/paper-trades'),
   'settle-prediction': require('../api-handlers/settle-prediction'),
   'trade': require('../api-handlers/trade'),
   'venues': require('../api-handlers/venues')
