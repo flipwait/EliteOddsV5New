@@ -1,8 +1,8 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.8.0",
-  "description": "EliteOdds five-sport platform with durable authenticated paper trading and locked live execution",
+  "version": "5.11.3",
+  "description": "EliteOdds opportunity details plain-language report and modal close fix",
   "dependencies": {
     "pg": "^8.16.3"
   },
@@ -13,8 +13,11 @@
     "test:engine-college": "node scripts/test-engine-college.js",
     "test:market-match": "node scripts/test-market-match.js",
     "test:connections": "node scripts/test-connections.js",
-    "test": "npm run check && npm run test:edge && npm run test:snapshots && npm run test:engine-college && npm run test:market-match && npm run test:connections && npm run test:paper-trades",
-    "test:paper-trades": "node scripts/test-paper-trades.js"
+    "test": "npm run check && npm run test:edge && npm run test:snapshots && npm run test:engine-college && npm run test:market-match && npm run test:connections && npm run test:paper-trades && npm run test:engine-five-sport && npm run test:opportunity-scan && npm run test:espn-models",
+    "test:paper-trades": "node scripts/test-paper-trades.js",
+    "test:engine-five-sport": "node scripts/test-engine-five-sport.js",
+    "test:opportunity-scan": "node scripts/test-opportunity-scan.js",
+    "test:espn-models": "node scripts/test-espn-models.js"
   },
   "engines": {
     "node": ">=20"
