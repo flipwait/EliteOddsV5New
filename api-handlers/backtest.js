@@ -34,12 +34,15 @@ module.exports = async function handler(req, res) {
     const decided = Number(s.wins || 0) + Number(s.losses || 0);
     return res.status(200).json({
       ok: true, sport: sport || 'all',
+      analysisType: 'settled-record-performance-summary',
+      walkForwardBacktest: false,
+      historicalReplay: false,
       summary: { settled: s.settled, wins: s.wins, losses: s.losses,
         winRate: decided ? Number((Number(s.wins) / decided).toFixed(4)) : null,
         brierScore: s.brier_score == null ? null : Number(Number(s.brier_score).toFixed(4)),
         avgAssignedProbability: s.avg_assigned_probability == null ? null : Number(Number(s.avg_assigned_probability).toFixed(4)) },
       bySportAndMarket: bySport.rows,
-      note: 'Metrics are computed only from settled predictions with recorded outcomes. They are not proof of future performance.'
+      note: 'This endpoint summarizes already-settled prediction records only. It does not replay historical games, reconstruct point-in-time features or odds, or run walk-forward testing. Do not describe these figures as a historical backtest or use them alone to unlock model grades.'
     });
   } catch (err) {
     return res.status(503).json({ ok: false, error: 'Backtesting requires a configured and migrated PostgreSQL database.' });

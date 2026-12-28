@@ -49,10 +49,13 @@ module.exports = async function handler(req, res) {
       ok: true,
       sport: sport || 'all',
       minimumSettledPredictions: MIN_VALIDATION_SAMPLE,
+      analysisType: 'settled-record-validation-screen',
+      walkForwardBacktest: false,
+      historicalReplay: false,
       validated: false,
       gradesUnlocked: false,
       models,
-      note: 'This report summarizes settled, timestamped predictions already stored in the database. It is not a historical replay or walk-forward backtest. Reaching the sample threshold only makes a model eligible for independent review; it does not validate the model or unlock A/B grades.'
+      note: 'This report summarizes settled prediction records already stored in the database. It is not a historical replay, point-in-time feature reconstruction, or walk-forward backtest. The 100-record threshold only makes a model eligible for independent review; it does not validate the model or unlock A/B grades. Manually settled or unverified records must not be treated as independent model evidence.'
     });
   } catch (error) {
     return res.status(503).json({
