@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..');
+const ui=fs.readFileSync(path.join(root,'public/v5.html'),'utf8');
+const kalshi=fs.readFileSync(path.join(root,'lib/routes/kalshi-games.js'),'utf8');
+const poly=fs.readFileSync(path.join(root,'api-handlers/games.js'),'utf8');
+const pkg=require('../package.json');
+function ok(v,m){if(!v)throw new Error(m);}
+ok(pkg.version==='5.19.0','package must be V5.19.0');
+ok(ui.includes("'&limit=80&marketType=all'")||ui.includes("+'&limit=80&marketType=all'"),'opportunity board must request all market types');
+ok(ui.includes("fetch('/api/venues?v=kalshi&'+qs"),'Kalshi public market feed must be included');
+ok(ui.includes("fetch('/api/games?'+qs"),'Polymarket public market feed must be included');
+ok(ui.includes('Open market ↗')&&ui.includes('eoSafeMarketUrl'),'market links must be rendered and HTTPS-checked');
+ok(ui.includes('id="venueFilter"')&&ui.includes('id="marketFilter"'),'venue and market filters must exist');
+ok(ui.includes('id="systemCheckStatus"')&&ui.includes('id="runSystemCheck"'),'diagnostics must be embedded in Opportunity Center');
+ok(!ui.includes('id="page-system"'),'separate diagnostics page must be removed');
+ok(ui.includes('UNRATED · REVIEW')&&ui.includes('SIGNAL AVAILABLE · UNVALIDATED'),'market availability must not be confused with validated picks');
+ok(kalshi.includes('c.marketTicker || c.marketSlug || c.id || c.title'),'Kalshi player prop contracts must remain distinct');
+ok(poly.includes("const isPlayerMarket = mt.indexOf('player_') === 0"),'Polymarket player prop contracts must remain distinct');
+ok(poly.includes("marketType === 'all' ? 400"),'all-market discovery cap must allow a broad market board');
+console.log('Opportunity Center all-market discovery, venue links, prop retention and embedded diagnostics tests passed.');

@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const path=require('path');
+const root=path.join(__dirname,'..');
+const lab=require(path.join(root,'api-handlers/historical-lab'));
+const finalEvent={id:'espn-123',date:'2026-12-20T00:00:00Z',season:{year:2027},status:{type:{name:'STATUS_FINAL',completed:true}},competitions:[{neutralSite:false,competitors:[{homeAway:'home',score:'112',team:{id:'2',displayName:'Boston Celtics'}},{homeAway:'away',score:'105',team:{id:'1',displayName:'New York Knicks'}}]}]};
+const row=lab.normalizeEvent(finalEvent,'2026-12-28T00:00:00Z');
+assert(row);assert.strictEqual(row.sport,'nba');assert.strictEqual(row.eventId,'espn-123');assert.strictEqual(row.homeTeamId,'2');assert.strictEqual(row.awayScore,105);assert.strictEqual(row.homeScore,112);
+assert.strictEqual(lab.normalizeEvent({...finalEvent,status:{type:{name:'STATUS_IN_PROGRESS',completed:false}}},'x'),null);
+assert.strictEqual(lab.normalizeEvent({...finalEvent,competitions:[]},'x'),null);
+const migration=fs.readFileSync(path.join(root,'db/migrations/009_nba_historical_and_prediction_provenance.sql'),'utf8');
+assert(migration.includes('record_origin'));assert(migration.includes('validation_eligible'));assert(migration.includes('CREATE TABLE IF NOT EXISTS historical_games'));
+const scan=fs.readFileSync(path.join(root,'api-handlers/opportunity-scan.js'),'utf8');
+assert(scan.includes('savePrediction('));assert(scan.includes('the-odds-api-consensus'));assert(scan.includes('getInjuries('));
+const validation=fs.readFileSync(path.join(root,'api-handlers/validation-report.js'),'utf8');
+assert(validation.includes("record_origin = 'automated_scan' AND validation_eligible = TRUE"));assert(validation.includes('DISTINCT ON (sport, model_name, market_type, event_id)'));assert(scan.includes('Date.parse(ev.commence_time)>now.getTime()'));
+console.log('Historical NBA import normalization and prediction provenance tests passed.');
