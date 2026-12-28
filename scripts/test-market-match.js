@@ -5,6 +5,8 @@ assert.equal(canonical('North Carolina Tar Heels'),'unc');
 assert.equal(canonical('UNC'),'unc');
 assert.equal(teamMatches('Connecticut Huskies','UConn'),true);
 assert.equal(teamMatches('NC State Wolfpack','North Carolina State'),true);
+assert.equal(teamMatches('Montréal Canadiens','Montreal Canadiens'),true);
+assert.equal(canonical('Montréal Canadiens'),canonical('Montreal Canadiens'));
 assert.equal(teamMatches('Miami Dolphins','Miami Hurricanes'),false);
 assert.equal(eventMatches({home_team:'North Carolina',away_team:'Duke'},'Duke','UNC'),true);
 assert.equal(eventMatches({home_team:'Duke',away_team:'North Carolina State'},'Duke','North Carolina'),false);

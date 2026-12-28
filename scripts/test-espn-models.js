@@ -32,6 +32,12 @@ assert.ok(providerVenue,'explicit Odds API home/away names should resolve agains
 assert.strictEqual(providerVenue.homeTeam.id,'12','Odds API home team must remain home even if ESPN schedule has no shared future event');
 assert.strictEqual(providerVenue.awayTeam.id,'20');
 assert.strictEqual(espn.resolveProviderHomeAway(team76ers,teamClippers,'Philadelphia 76ers','Philadelphia 76ers'),null,'ambiguous/same-team venue must be rejected');
+const montreal={id:'Montreal',displayName:'Montréal Canadiens',shortDisplayName:'Canadiens',name:'Canadiens',nickname:'Canadiens',abbreviation:'MTL',location:'Montréal'};
+const dallas={id:'Dallas',displayName:'Dallas Stars',shortDisplayName:'Stars',name:'Stars',nickname:'Stars',abbreviation:'DAL',location:'Dallas'};
+const normalizedNhl=espn.resolveProviderHomeAway(montreal,dallas,'Montreal Canadiens','Dallas Stars');
+assert.ok(normalizedNhl,'accent-insensitive ESPN team matching should accept Montréal/Montreal');
+assert.strictEqual(normalizedNhl.homeTeam.id,'Montreal');
+assert.strictEqual(normalizedNhl.awayTeam.id,'Dallas');
 
 async function integration(){
  let payload=null,statusCode=200;
