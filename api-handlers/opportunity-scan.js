@@ -1,10 +1,11 @@
 'use strict';
-const { query } = require('../lib/db');
+const { query, savePrediction } = require('../lib/db');
 const { getUser } = require('../lib/auth');
 const { getCollegeSeason, findTeamMetrics } = require('../lib/collegeData');
 const { predictCbbGame, predictCfbGame } = require('../lib/sportModels');
 const { implied, teamMatches } = require('../lib/oddsMatch');
 const { matchupForEvent } = require('../lib/espn');
+const { getInjuries } = require('../lib/injuryFeed');
 const SPORTS = { nba:'basketball_nba', nfl:'americanfootball_nfl', nhl:'icehockey_nhl', cbb:'basketball_ncaab', cfb:'americanfootball_ncaaf' };
 function median(a){const x=a.slice().sort((m,n)=>m-n),k=Math.floor(x.length/2);return x.length?(x.length%2?x[k]:(x[k-1]+x[k])/2):null;}
 function eventMarket(event){
@@ -35,9 +36,10 @@ module.exports=async function(req,res){
  if(!key)return res.status(503).json({ok:false,error:'The Odds API key is not configured.'});
  const selected=Array.isArray(req.body?.sports)?req.body.sports.map(x=>String(x).toLowerCase()).filter(x=>SPORTS[x]):Object.keys(SPORTS);
  if(!selected.length)return res.status(400).json({ok:false,error:'No supported sports selected.'});
- const now=new Date();const summary={sportsScanned:[],eventsChecked:0,opportunitiesSaved:0,modelCoverage:{providerBacked:0,espnFormBacked:0,marketOnlyReview:0},modelDiagnostics:[],warnings:[]};
+ const now=new Date();const summary={sportsScanned:[],eventsChecked:0,opportunitiesSaved:0,predictionsRecorded:0,marketSnapshotsRecorded:0,injurySnapshotsRecorded:0,modelCoverage:{providerBacked:0,espnFormBacked:0,marketOnlyReview:0},modelDiagnostics:[],warnings:[]};
  try{
   const college={};
+  for(const injurySport of selected.filter(x=>['nba','nfl'].includes(x))){try{const injuryData=await getInjuries(injurySport);summary.injurySnapshotsRecorded+=Number((injuryData.injuries||[]).length);if(injuryData.configured===false)summary.warnings.push(`${injurySport.toUpperCase()} injury feed not configured; no injury data was added.`);}catch(injuryError){summary.warnings.push(`${injurySport.toUpperCase()} injury snapshot unavailable: ${injuryError.message}`);}}
   for(const s of selected){
    let events=[];
    try{events=await oddsEvents(s,key);}catch(e){summary.warnings.push(e.message);continue;}
@@ -98,6 +100,33 @@ module.exports=async function(req,res){
      }
     }
     const marketHome=market.probability==null?null:Number(market.probability.toFixed(4));
+    // Preserve one auditable model record per event per manual scan. These records
+    // are exploratory evidence only; A/B grades remain locked until independent validation.
+    if(modelProb!=null && Number.isFinite(modelProb) && modelProb>0 && modelProb<1) {
+     const favoredSide=modelProb>=0.5?'home':'away';
+     const favoredProbability=favoredSide==='home'?modelProb:1-modelProb;
+     const favoredMarket=marketHome==null?null:(favoredSide==='home'?marketHome:1-marketHome);
+     try {
+      await savePrediction({
+       sport:s,model:modelName||`eliteodds-${s}-baseline`,marketType:'moneyline',eventId:String(ev.id),
+       subject:`${ev.away_team} at ${ev.home_team}`,selection:favoredSide,
+       input:{recordOrigin:'automated_scan',provider:'The Odds API',providerEventId:String(ev.id),homeTeam:ev.home_team,awayTeam:ev.away_team,commenceTime:ev.commence_time||null,dataQuality,modelInputs:modelData,market:{homeNoVigProbability:marketHome,selectedNoVigProbability:favoredMarket,bookmakerCount:market.bookmakerCount,latestBookUpdate:market.latest}},
+       prediction:{model:modelName,modelData,modelDiagnostic,probabilityMeaning:'model probability for the selected model-favored side; not calibrated or independently validated'},
+       modelProbability:favoredProbability,marketProbability:favoredMarket,confidence:null,dataQuality,
+       recordOrigin:'automated_scan',validationEligible:!!(favoredMarket!=null && ev.id && Number.isFinite(Date.parse(ev.commence_time||'')) && Date.parse(ev.commence_time)>now.getTime() && ['verified','partial'].includes(dataQuality)),
+       sourceMetadata:{provider:'The Odds API + ESPN/college adapter',eventId:String(ev.id),capturedAt:now.toISOString(),oddsUpdatedAt:market.latest||null,statisticsUpdatedAt:modelData?.fetchedAt||null}
+      });
+      summary.predictionsRecorded=(summary.predictionsRecorded||0)+1;
+     } catch(saveErr) { summary.warnings.push(`Prediction history save failed for ${ev.away_team} at ${ev.home_team}: ${saveErr.message}`); }
+    }
+    if(marketHome!=null) {
+     try {
+      await query(`INSERT INTO market_snapshots(provider,market_id,sport,event_id,yes_price,no_price,source_timestamp,captured_at,raw_data)
+       VALUES('the-odds-api-consensus',$1,$2,$3,$4,$5,$6,$7,$8::jsonb)`,
+       [`${ev.id}:moneyline:home`,s,String(ev.id),marketHome,1-marketHome,market.latest||null,now.toISOString(),JSON.stringify({market:'h2h',probabilityType:'median no-vig home probability derived from bookmaker pairs',bookmakerCount:market.bookmakerCount,homeTeam:ev.home_team,awayTeam:ev.away_team,homeAmericanPrice:market.homePrice,awayAmericanPrice:market.awayPrice,source:'The Odds API',sourceTimestamp:market.latest||null})]);
+      summary.marketSnapshotsRecorded=(summary.marketSnapshotsRecorded||0)+1;
+     } catch(snapshotErr) { summary.warnings.push(`Market snapshot save failed for ${ev.away_team} at ${ev.home_team}: ${snapshotErr.message}`); }
+    }
     for(const side of ['home','away']){
      const selectedModel=modelProb==null?null:(side==='home'?modelProb:Number((1-modelProb).toFixed(4)));
      const marketProb=marketHome==null?null:(side==='home'?marketHome:Number((1-marketHome).toFixed(4)));

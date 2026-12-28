@@ -5,7 +5,7 @@ module.exports = async function handler(req,res){
   if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({ok:false,error:'Use GET.'});}
   try{
     const sport=String(req.query&&req.query.sport||'').toLowerCase();
-    const r=await query(`SELECT COUNT(*)::int AS settled,COUNT(*) FILTER(WHERE outcome=TRUE)::int AS wins,
+    const r=await query(`WITH eligible AS (SELECT DISTINCT ON (sport,model_name,market_type,event_id) * FROM prediction_records WHERE record_origin='automated_scan' AND validation_eligible=TRUE AND event_id IS NOT NULL ORDER BY sport,model_name,market_type,event_id,generated_at ASC) SELECT COUNT(*)::int AS settled,COUNT(*) FILTER(WHERE outcome=TRUE)::int AS wins,
       COUNT(*) FILTER(WHERE outcome=FALSE)::int AS losses,COUNT(*) FILTER(WHERE grade='A / ELITE')::int AS elite_count,
       COUNT(*) FILTER(WHERE grade='A / ELITE' AND outcome=TRUE)::int AS elite_wins,
       COUNT(*) FILTER(WHERE grade='B / GOOD')::int AS good_count,
@@ -20,7 +20,7 @@ module.exports = async function handler(req,res){
       AVG(CASE WHEN closing_market_probability IS NOT NULL AND market_probability IS NOT NULL AND model_probability IS NOT NULL
         THEN CASE WHEN model_probability >= market_probability THEN closing_market_probability-market_probability ELSE market_probability-closing_market_probability END END) AS closing_line_value,
       COUNT(*) FILTER(WHERE closing_market_probability IS NOT NULL AND market_probability IS NOT NULL AND model_probability IS NOT NULL)::int AS clv_count
-      FROM prediction_records WHERE outcome IS NOT NULL AND ($1='' OR lower(sport)=$1)`,[sport]);
+      FROM eligible WHERE outcome IS NOT NULL AND ($1='' OR lower(sport)=$1)`,[sport]);
     const o=await query(`SELECT COUNT(*)::int AS settled,COUNT(*) FILTER(WHERE outcome=TRUE)::int AS wins,
       COUNT(*) FILTER(WHERE outcome=FALSE)::int AS losses,COUNT(*) FILTER(WHERE grade='A / ELITE')::int AS elite_count,
       COUNT(*) FILTER(WHERE grade='A / ELITE' AND outcome=TRUE)::int AS elite_wins,

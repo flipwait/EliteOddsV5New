@@ -1359,7 +1359,7 @@ const flattenTypes = ['map_1','map_2','map_3','map_total','map_winner','inning_1
       const capped = [];
       const seen = new Map();
       const eliteMode = String(rankFilter || '').toLowerCase() === 'elite';
-      const maxPerType = eliteMode ? 6 : (marketType === 'all' ? 3 : 4);
+      const maxPerType = eliteMode ? 6 : (marketType === 'all' ? 100 : 4);
       function mainLineScore(row) {
         // Prefer primary/main lines over alternate numbers when scores are close
         const q = String(row.question || row.title || '').toLowerCase();
@@ -1389,9 +1389,13 @@ const flattenTypes = ['map_1','map_2','map_3','map_total','map_winner','inning_1
         return (b._vol || 0) - (a._vol || 0);
       });
       for (const row of flat) {
-        const key = String(row.eventTitle || '') + '|' + String(row.marketType || '');
+        const mt = String(row.marketType || '').toLowerCase();
+        const isPlayerMarket = mt.indexOf('player_') === 0 || mt === 'player_prop' || mt === 'prop' || mt.indexOf('pitcher_') === 0;
+        // Player markets are distinct contracts. Keep their individual market identity instead of collapsing all players into one prop bucket.
+        const identity = isPlayerMarket ? String(row.marketSlug || row.slug || row.id || row.question || row.title || '') : '';
+        const key = String(row.eventTitle || '') + '|' + mt + (isPlayerMarket ? '|' + identity : '');
         const n = seen.get(key) || 0;
-        if (n >= maxPerType) continue;
+        if (n >= (isPlayerMarket ? 1 : maxPerType)) continue;
         seen.set(key, n + 1);
         capped.push(row);
       }
@@ -1409,7 +1413,7 @@ const flattenTypes = ['map_1','map_2','map_3','map_total','map_winner','inning_1
         return 0;
       });
       // Soft cap — higher when filtering elite so we don't truncate before rank filter
-      const softCap = eliteMode ? 320 : (marketType === 'all' ? 200 : 180);
+      const softCap = eliteMode ? 320 : (marketType === 'all' ? 400 : 180);
       if (capped.length > softCap) {
         capped.length = softCap;
       }

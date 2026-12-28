@@ -13,7 +13,14 @@ module.exports = async function handler(req, res) {
   try {
     const sport = String((req.query && req.query.sport) || '').toLowerCase();
     const result = await query(
-      `SELECT sport, model_name AS "modelName", market_type AS "marketType",
+      `WITH one_prediction_per_event AS (
+         SELECT DISTINCT ON (sport, model_name, market_type, event_id) *
+         FROM prediction_records
+         WHERE record_origin = 'automated_scan' AND validation_eligible = TRUE
+           AND event_id IS NOT NULL
+         ORDER BY sport, model_name, market_type, event_id, generated_at ASC
+       )
+       SELECT sport, model_name AS "modelName", market_type AS "marketType",
         COUNT(*) FILTER (WHERE outcome IS NOT NULL AND model_probability IS NOT NULL)::int AS settled,
         COUNT(*) FILTER (WHERE outcome = TRUE AND model_probability IS NOT NULL)::int AS wins,
         COUNT(*) FILTER (WHERE outcome = FALSE AND model_probability IS NOT NULL)::int AS losses,
@@ -24,7 +31,7 @@ module.exports = async function handler(req, res) {
           (WHERE outcome IS NOT NULL AND model_probability IS NOT NULL) AS observed_rate,
         MIN(generated_at) FILTER (WHERE outcome IS NOT NULL AND model_probability IS NOT NULL) AS first_prediction,
         MAX(settled_at) FILTER (WHERE outcome IS NOT NULL AND model_probability IS NOT NULL) AS last_settlement
-       FROM prediction_records
+       FROM one_prediction_per_event
        WHERE outcome IS NOT NULL AND model_probability IS NOT NULL
          AND ($1 = '' OR LOWER(sport) = $1)
        GROUP BY sport, model_name, market_type
@@ -55,7 +62,7 @@ module.exports = async function handler(req, res) {
       validated: false,
       gradesUnlocked: false,
       models,
-      note: 'This report summarizes settled prediction records already stored in the database. It is not a historical replay, point-in-time feature reconstruction, or walk-forward backtest. The 100-record threshold only makes a model eligible for independent review; it does not validate the model or unlock A/B grades. Manually settled or unverified records must not be treated as independent model evidence.'
+      note: 'This report summarizes settled prediction records already stored in the database. It is not a historical replay, point-in-time feature reconstruction, or walk-forward backtest. The 100-record threshold only makes a model eligible for independent review; it does not validate the model or unlock A/B grades. Only one earliest pregame automated_scan record per event is counted, and only when explicitly marked validation_eligible; manual records, post-start scans and unverified records are excluded. This remains a screening report, not independent validation.'
     });
   } catch (error) {
     return res.status(503).json({

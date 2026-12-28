@@ -17,7 +17,8 @@ module.exports = async function handler(req, res) {
       `SELECT id, sport, model_name AS model, market_type AS "marketType", event_id AS "eventId",
         subject, selection, model_probability AS "modelProbability",
         market_probability AS "marketProbability", projection, line_value AS line,
-        confidence, data_quality AS "dataQuality", prediction_data AS prediction,
+        confidence, data_quality AS "dataQuality", record_origin AS "recordOrigin",
+        validation_eligible AS "validationEligible", prediction_data AS prediction,
         generated_at AS "generatedAt", outcome, actual_value AS "actualValue", settled_at AS "settledAt"
        FROM prediction_records
        WHERE ($1 = '' OR sport = $1)
