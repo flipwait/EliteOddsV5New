@@ -36,7 +36,8 @@ const handlers = {
   'settle-prediction': require('../api-handlers/settle-prediction'),
   'settle-paper-trades': require('../api-handlers/settle-paper-trades'),
   'trade': require('../api-handlers/trade'),
-  'venues': require('../api-handlers/venues')
+  'venues': require('../api-handlers/venues'),
+  'validation-report': require('../api-handlers/validation-report')
 };
 
 module.exports = async function handler(req, res) {

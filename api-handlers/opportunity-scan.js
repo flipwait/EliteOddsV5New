@@ -77,6 +77,7 @@ module.exports=async function(req,res){
        } else diagnostic='ESPN returned an invalid or non-normalized probability pair';
       }
       modelDiagnostic=diagnostic||null;
+      if (!modelDiagnostic && !modelProb) modelDiagnostic='Model unavailable: no verified team match, venue confirmation, or usable form probability was returned.';
       modelDiagnosticDetails=m?{
        sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:modelDiagnostic,
        oddsHome:ev.home_team,oddsAway:ev.away_team,
@@ -87,12 +88,12 @@ module.exports=async function(req,res){
        formNote:m.formNote||null,homeSample:Number(m.homeL10&&m.homeL10.n)||Number(m.homeAllL10&&m.homeAllL10.n)||0,
        awaySample:Number(m.awayL10&&m.awayL10.n)||Number(m.awayAllL10&&m.awayAllL10.n)||0,
        fetchedAt:m.fetchedAt||null
-      }:{sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:modelDiagnostic,stage:'espn-matchup'};
+      }:{sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:modelDiagnostic || 'Model unavailable: ESPN matchup diagnostics returned no usable result.',stage:'espn-matchup'};
       if(diagnostic && summary.modelDiagnostics.length<100) summary.modelDiagnostics.push({sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:diagnostic,espnHome:m&&m.homeName||null,espnAway:m&&m.awayName||null,espnHomeId:m&&m.homeId||null,espnAwayId:m&&m.awayId||null,venueVerified:!!(m&&m.venueVerified),venueSource:m&&m.venueSource||null,formQuality:m&&m.formQuality||null,formNote:m&&m.formNote||null});
      } catch(e) {
       modelDiagnostic=`ESPN request failed: ${e.message}`;
-      modelDiagnosticDetails={sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:modelDiagnostic,stage:'espn-request'};
-      if(summary.modelDiagnostics.length<100)summary.modelDiagnostics.push({sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:modelDiagnostic,stage:'espn-request'});
+      modelDiagnosticDetails={sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:modelDiagnostic || 'Model unavailable: ESPN request failed without a diagnostic message.',stage:'espn-request'};
+      if(summary.modelDiagnostics.length<100)summary.modelDiagnostics.push({sport:s,event:`${ev.away_team} at ${ev.home_team}`,reason:modelDiagnostic || 'Model unavailable: ESPN request failed without a diagnostic message.',stage:'espn-request'});
       summary.warnings.push(`${s.toUpperCase()} ESPN model unavailable for ${ev.away_team} at ${ev.home_team}: ${e.message}`);
      }
     }
@@ -107,7 +108,7 @@ module.exports=async function(req,res){
      const opportunityKey=`auto:${s}:${ev.id}:moneyline:${side}`;
      const eventName=`${ev.away_team} at ${ev.home_team}`;
      const modelDiagnostics = modelDiagnosticDetails;
-    const explanation={modelName,modelData,modelDiagnostic,modelDiagnostics,selection:side,selectedTeam,market:{provider:'The Odds API',market:'h2h',noVigHomeProbability:marketHome,noVigSelectedProbability:marketProb,bookmakerCount:market.bookmakerCount,latestBookUpdate:market.latest,selectedAmericanPrice:side==='home'?market.homePrice:market.awayPrice},edgePp:edge,reason:modelProb==null?(modelDiagnostic||'No sufficiently matched provider-backed model data is available for this event.'):'Baseline model is not independently calibrated; review only.',commenceTime:ev.commence_time,statisticsFetchedAt:modelData?.fetchedAt||null,oddsFetchedAt:now.toISOString(),sampleSize};
+    const explanation={modelName,modelData,modelDiagnostic,modelDiagnostics,selection:side,selectedTeam,market:{provider:'The Odds API',market:'h2h',noVigHomeProbability:marketHome,noVigSelectedProbability:marketProb,bookmakerCount:market.bookmakerCount,latestBookUpdate:market.latest,selectedAmericanPrice:side==='home'?market.homePrice:market.awayPrice},edgePp:edge,reason:modelProb==null?(modelDiagnostic||'Model unavailable: no verified provider-backed probability was produced.'):'Baseline model is not independently calibrated; review only.',commenceTime:ev.commence_time,statisticsFetchedAt:modelData?.fetchedAt||null,oddsFetchedAt:now.toISOString(),sampleSize};
      await query(`INSERT INTO elite_opportunities(opportunity_key,sport,market_type,event_id,event_name,subject,selection,grade,score,model_probability,market_probability,edge_pp,market_price,smart_money,data_quality,source,status,explanation,expires_at)
        VALUES($1,$2,'moneyline',$3,$4,$4,$5,$6,NULL,$7,$8,$9,$10,'NEUTRAL',$11,'The Odds API + provider model',$12,$13::jsonb,$14)
        ON CONFLICT(opportunity_key) DO UPDATE SET selection=EXCLUDED.selection,model_probability=EXCLUDED.model_probability,market_probability=EXCLUDED.market_probability,edge_pp=EXCLUDED.edge_pp,market_price=EXCLUDED.market_price,data_quality=EXCLUDED.data_quality,status=EXCLUDED.status,source=EXCLUDED.source,explanation=EXCLUDED.explanation,expires_at=EXCLUDED.expires_at,updated_at=NOW()

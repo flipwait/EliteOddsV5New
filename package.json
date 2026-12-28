@@ -1,8 +1,8 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.14.0",
-  "description": "Five-sport system diagnostics and model self-test foundation",
+  "version": "5.16.0",
+  "description": "Five-sport prediction integrity, Polymarket diagnostics and independent validation foundation",
   "dependencies": {
     "pg": "^8.16.3"
   },
