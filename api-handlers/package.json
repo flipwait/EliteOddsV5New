@@ -1,0 +1,28 @@
+{
+  "name": "eliteodds",
+  "private": true,
+  "version": "5.16.2",
+  "description": "Five-sport prediction integrity, Polymarket diagnostics and independent validation foundation",
+  "dependencies": {
+    "pg": "^8.16.3"
+  },
+  "scripts": {
+    "check": "node scripts/check.js && npm run check:vercel-api-layout",
+    "test:snapshots": "node scripts/test-market-snapshots.js",
+    "test:edge": "node scripts/test-edge.js",
+    "test:engine-college": "node scripts/test-engine-college.js",
+    "test:market-match": "node scripts/test-market-match.js",
+    "test:connections": "node scripts/test-connections.js",
+    "test": "npm run check && npm run test:edge && npm run test:snapshots && npm run test:engine-college && npm run test:market-match && npm run test:connections && npm run test:paper-trades && npm run test:engine-five-sport && npm run test:opportunity-scan && npm run test:espn-models && npm run test:release-diagnostics && npm run test:system-check",
+    "test:paper-trades": "node scripts/test-paper-trades.js",
+    "test:engine-five-sport": "node scripts/test-engine-five-sport.js",
+    "test:opportunity-scan": "node scripts/test-opportunity-scan.js",
+    "test:espn-models": "node scripts/test-espn-models.js",
+    "test:release-diagnostics": "node scripts/test-release-diagnostics.js",
+    "test:system-check": "node scripts/test-system-check.js",
+    "check:vercel-api-layout": "node scripts/check-vercel-api-layout.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

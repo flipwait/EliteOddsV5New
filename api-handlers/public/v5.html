@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EliteOdds V5.16.2 — Prediction Validation Foundation</title>
+<style>
+:root{--bg:#050b13;--panel:#0a1522;--panel2:#0e1d2d;--line:#1b3449;--muted:#8da6bb;--text:#eef7ff;--teal:#20e0d0;--green:#35dfa0;--gold:#f6c85f;--red:#ff6678;--blue:#61baff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 65% -15%,#12344a 0%,transparent 65%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}.side{background:#07111c;border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}.brand{font-size:21px;font-weight:950;letter-spacing:.5px;padding:7px 10px 20px;border-bottom:1px solid var(--line)}.brand b{color:var(--teal)}.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-top:2px}.navlabel{font-size:10px;color:#58748a;letter-spacing:1.5px;text-transform:uppercase;margin:19px 10px 7px}.nav{display:grid;gap:4px}.nav button{background:transparent;border:1px solid transparent;color:#a9bfd0;text-align:left;padding:10px 11px;border-radius:9px;cursor:pointer;display:flex;gap:10px;align-items:center}.nav button:hover,.nav button.active{background:#0e2b3a;border-color:#155568;color:white}.nav .ico{width:20px;text-align:center;color:var(--teal);font-size:16px}.sidefoot{margin:22px 5px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1a28;color:var(--muted);font-size:12px}.main{min-width:0}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;gap:16px;background:#07111cdd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.top h1{font-size:18px;margin:0}.sub{color:var(--muted);font-size:11px}.topright{display:flex;align-items:center;gap:12px}.search{background:#0b1a28;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:white;width:210px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#14394a;border:1px solid #26788a;font-weight:800}.content{padding:22px 24px 40px;max-width:1800px;margin:auto}.page{display:none}.page.active{display:block}.eyebrow{font-size:10px;color:var(--teal);letter-spacing:1.8px;text-transform:uppercase;font-weight:800}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:17px;gap:12px}.heading h2{font-size:25px;margin:4px 0 0;letter-spacing:-.7px}.muted{color:var(--muted)}.btn{border:1px solid #20566a;background:#0c2b3b;color:#c8faff;padding:8px 12px;border-radius:8px;cursor:pointer}.btn:hover{background:#124457}.btn.ghost{background:#0a1724;border-color:var(--line);color:#b8cbd9}.btn.danger{background:#451b28;border-color:#8b3145;color:#ffd5da}.btn.small{font-size:11px;padding:6px 9px}.grid{display:grid;gap:13px}.stats{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}.card{background:linear-gradient(145deg,#0c1b2a,#081420);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0;box-shadow:0 8px 24px #0002}.statlabel{color:#a9bfce;font-size:12px;display:flex;justify-content:space-between;gap:6px}.statval{font-size:27px;font-weight:850;margin:8px 0 1px;letter-spacing:-.7px}.up{color:var(--green)}.gold{color:var(--gold)}.red{color:var(--red)}.teal{color:var(--teal)}.mini{font-size:10px;color:var(--muted)}.cols-main{grid-template-columns:minmax(0,2.25fr) minmax(270px,.95fr);margin-bottom:14px}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}.cardhead h3{font-size:15px;margin:0}.tag{font-size:10px;border:1px solid #27506a;background:#10283a;color:#a9dff3;padding:4px 8px;border-radius:99px;white-space:nowrap}.tag.elite{color:#62ffe0;border-color:#117e72;background:#07362f}.tag.good{color:#ffe09a;border-color:#8b6b2b;background:#342811}.tag.warn{color:#ffb2bc;border-color:#713443;background:#30151e}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th{text-align:left;color:#829bad;font-size:10px;text-transform:uppercase;letter-spacing:.7px;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:11px 8px;border-bottom:1px solid #152b3b;font-size:12px;white-space:nowrap}tbody tr:hover{background:#102638}.sport{font-weight:800;color:#dceeff}.signal{font-weight:800}.rightstack{display:grid;gap:13px}.game{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #173044}.game:last-child{border:0}.team{font-size:12px;font-weight:700}.score{font-size:15px;font-weight:850}.tiny{font-size:10px;color:var(--muted)}.pulsebar{height:7px;background:#183043;border-radius:9px;overflow:hidden;margin-top:6px}.pulsebar span{display:block;height:100%;background:linear-gradient(90deg,#14a8b2,#38e0a6);border-radius:9px}.lower{grid-template-columns:1.2fr 1fr 1fr 1fr;margin-bottom:14px}.metric{font-size:23px;font-weight:850}.chart{width:100%;height:115px;display:block}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.listrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #173044;font-size:11px}.listrow:last-child{border:0}.why{grid-template-columns:1.1fr 1.2fr .9fr;margin-bottom:14px}.explain{display:grid;gap:7px}.check{color:var(--green);margin-right:5px}.alert{padding:8px 0;border-bottom:1px solid #173044;font-size:11px}.alert:last-child{border:0}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.card input{display:block;width:100%;margin:5px 0 10px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#071522;color:#eaf6ff}.filters select,.filters input{background:#0a1a28;border:1px solid var(--line);color:#dceeff;border-radius:8px;padding:8px}.sectiongrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bigchart{height:220px}.toggle{appearance:none;width:40px;height:22px;background:#344657;border-radius:20px;position:relative;cursor:pointer;vertical-align:middle}.toggle:checked{background:#0c9e8e}.toggle:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.toggle:checked:before{left:21px}.notice{padding:10px 12px;background:#2c2411;border:1px solid #705b26;color:#f7d994;border-radius:9px;font-size:11px;margin:10px 0}.mobilemenu{display:none}.footerhint{color:#7892a6;font-size:10px;margin-top:15px}
+@media(max-width:1150px){.stats{grid-template-columns:repeat(3,1fr)}.lower{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:10;left:-250px;width:236px;transition:.2s}.side.open{left:0}.mobilemenu{display:inline-block}.top{padding:0 13px}.top h1{font-size:15px}.search{width:130px}.content{padding:15px 12px}.stats{grid-template-columns:repeat(2,1fr)}.cols-main,.why,.sectiongrid{grid-template-columns:1fr}.lower{grid-template-columns:1fr 1fr}.heading h2{font-size:21px}}
+@media(max-width:420px){.stats,.lower{grid-template-columns:1fr 1fr}.search{display:none}.statval{font-size:23px}}
+
+.auth-gate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,14,.97)}
+.auth-panel{width:min(430px,100%);padding:25px;border:1px solid #1b5262;border-radius:16px;background:linear-gradient(145deg,#0c1b2a,#081420);box-shadow:0 25px 90px #0009}
+.auth-panel h2{margin:0 0 7px;font-size:24px}.auth-panel p{color:var(--muted);font-size:13px}.auth-panel label{display:block;margin:16px 0 7px;color:#a9bfce;font-size:12px}.auth-panel input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#06111c;color:white}.auth-panel button{width:100%;margin-top:14px;padding:11px;border:1px solid #207b81;border-radius:8px;background:#0c4851;color:#e6ffff;font-weight:800;cursor:pointer}.auth-error{min-height:18px;color:#ff9eaa;font-size:12px;margin-top:9px}.auth-user{display:flex;align-items:center;gap:8px}.auth-user button{padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:#0a1724;color:#b8cbd9;cursor:pointer;font-size:11px}
+
+
+.scanned-op-row{cursor:pointer;transition:background .15s ease}.scanned-op-row:hover{background:rgba(70,140,190,.16)}.scanned-op-row:focus{outline:2px solid var(--blue);outline-offset:-2px}.scanned-op-row td{font-variant-numeric:tabular-nums}.eo-value{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:5px 9px;border:1px solid #31516a;border-radius:7px;background:#10273a;color:#dff4ff;font-weight:850;font-size:12px;letter-spacing:.1px}.eo-value.positive{color:#66f0b1;background:#082d25;border-color:#17694f}.eo-value.negative{color:#ff8998;background:#351923;border-color:#873b4b}.eo-value.neutral{color:#ffd77b;background:#302713;border-color:#80652d}.eo-grade-review{display:inline-flex;padding:5px 9px;border-radius:7px;background:#392b12;border:1px solid #92702c;color:#ffe09a;font-size:10px;font-weight:900;letter-spacing:.5px}.eo-grade-nobet{background:#351923;border-color:#873b4b;color:#ff9ba7}.eo-op-stat{background:linear-gradient(145deg,#12283c,#0b1b2b);border:1px solid #2a4862;border-radius:11px;padding:12px;min-height:83px}.eo-op-stat small{display:block;color:#a8bfd1;font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}.eo-op-stat strong{font-size:20px;color:#f2f9ff;font-weight:900;font-variant-numeric:tabular-nums}.eo-op-stat.prob strong{color:#83caff}.eo-op-stat.edge-positive{background:linear-gradient(145deg,#0c3029,#0a201e);border-color:#17694f}.eo-op-stat.edge-positive strong{color:#66f0b1}.eo-op-stat.edge-negative{background:linear-gradient(145deg,#351923,#21131b);border-color:#873b4b}.eo-op-stat.edge-negative strong{color:#ff8998}.eo-op-stat.grade strong{color:#ffdc83}.eo-op-panel h3{margin:19px 0 8px;color:#c8e8fa;font-size:14px}.eo-op-panel #eoOpportunityReason{padding:12px;border-radius:9px;border:1px solid #80652d;background:#302713;color:#ffe4a8;font-size:12px;line-height:1.6}.eo-op-panel pre{line-height:1.65;color:#d9e9f5}.scanned-op-row td:nth-child(4) .eo-value{color:#91d0ff}.scanned-op-row td:nth-child(5) .eo-value{color:#d3b5ff}.scanned-op-row td:nth-child(6) .eo-value{min-width:82px}.scanned-op-row td:nth-child(7){font-weight:800}
+.eo-op-modal{position:fixed;inset:0;z-index:10000;background:rgba(2,8,15,.82);display:none;align-items:center;justify-content:center;padding:18px}.eo-op-modal.open{display:flex}.eo-op-panel{width:min(820px,100%);max-height:88vh;overflow:auto;background:#0d1724;border:1px solid #294056;border-radius:14px;padding:20px;box-shadow:0 24px 80px #0009}.eo-op-panel h2{margin:0 0 8px}.eo-op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.eo-op-stat{background:#101f30;border:1px solid #24394d;border-radius:9px;padding:10px}.eo-op-stat small{display:block;color:#8fa7bb;margin-bottom:5px}.eo-op-stat strong{font-size:16px}.eo-op-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08111b;border:1px solid #24394d;border-radius:8px;padding:12px;font-size:11px;color:#c4d5e2}.eo-op-close{float:right}
+</style><style>
+.eo-op-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:8px 0 14px}.eo-op-info{min-width:0;padding:11px 12px;border:1px solid #29465d;border-radius:9px;background:#102033}.eo-op-info small{display:block;color:#91b2c9;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.55px;margin-bottom:6px}.eo-op-info strong{display:block;color:#edf7ff;font-size:13px;line-height:1.5;overflow-wrap:anywhere;font-weight:650}.eo-op-empty{margin:8px 0 14px;padding:12px;border:1px dashed #36536a;border-radius:9px;color:#a9bfd0;font-size:12px;line-height:1.6}.eo-op-panel h3{margin-top:20px}.eo-modal-open{overflow:hidden}.eo-op-close{position:sticky;top:0;z-index:2;float:right;cursor:pointer;pointer-events:auto}.eo-op-modal{overscroll-behavior:contain}.eo-op-panel{overscroll-behavior:contain}@media(max-width:600px){.eo-op-modal{padding:0;align-items:stretch}.eo-op-panel{width:100%;max-height:100dvh;height:100%;border-radius:0;padding:16px}.eo-op-info-grid{grid-template-columns:1fr 1fr}.eo-op-stat strong{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="auth-gate" id="eoAdminGate" role="dialog" aria-modal="true" aria-labelledby="eoAdminTitle">
+ <form class="auth-panel" id="eoAdminLoginForm">
+  <div class="eyebrow">Private administrator access</div>
+  <h2 id="eoAdminTitle">EliteOdds Admin Login</h2>
+  <p>Enter your EliteOdds admin key to open your private workspace. The key is verified server-side and is never stored in browser storage.</p>
+  <label for="eoAdminKey">Admin key</label>
+  <input id="eoAdminKey" type="password" autocomplete="current-password" required maxlength="512" placeholder="Enter your admin key">
+  <button id="eoAdminLoginButton" type="submit">Sign in securely</button>
+  <div class="auth-error" id="eoAdminLoginError" aria-live="polite"></div>
+ </form>
+</div>
+<div class="app" id="eoAppRoot">
+<aside class="side" id="side">
+ <div class="brand">↗ ELITEODDS <b>V5</b><small>SPORTS INTELLIGENCE PLATFORM</small></div>
+ <div class="navlabel">Workspace</div><nav class="nav">
+ <button class="active" data-page="home"><span class="ico">⌂</span>Home Dashboard</button>
+ <button data-page="opportunities"><span class="ico">◈</span>Opportunity Center</button>
+ </nav>
+ <div class="navlabel">Sports</div><nav class="nav">
+ <button data-page="nba"><span class="ico">🏀</span>NBA</button><button data-page="nfl"><span class="ico">🏈</span>NFL</button><button data-page="nhl"><span class="ico">🏒</span>NHL</button><button data-page="cbb"><span class="ico">🏀</span>College Basketball</button><button data-page="cfb"><span class="ico">🏈</span>College Football</button>
+ </nav>
+ <div class="navlabel">Intelligence</div><nav class="nav">
+ <button data-page="lab"><span class="ico">◉</span>Prediction Lab</button><button data-page="smart"><span class="ico">⌁</span>Smart Money</button><button data-page="performance"><span class="ico">▥</span>Performance Center</button><button data-page="health"><span class="ico">♥</span>Model Health</button><button data-page="system"><span class="ico">⚙</span>System & Model Check</button><button data-page="lifecycle"><span class="ico">◷</span>Opportunity Lifecycle</button>
+ </nav>
+ <div class="navlabel">Execution & Account</div><nav class="nav">
+ <button data-page="execution"><span class="ico">⚙</span>Auto Execution</button><button data-page="alerts"><span class="ico">♧</span>Notifications & Alerts</button><button data-page="discord"><span class="ico">◉</span>Discord Integration</button><button data-page="account"><span class="ico">◉</span>My Account</button>
+ </nav>
+ <div class="sidefoot"><b class="teal">BUILD · V5.16.2</b></div>
+</aside>
+<main class="main">
+<header class="top"><div style="display:flex;align-items:center;gap:12px"><button class="btn ghost mobilemenu" id="menu">☰</button><div><h1 id="topTitle">Sports Intelligence Command Center</h1><div class="sub">Real-time analytics · Proven models · Smarter decisions</div></div></div><div class="topright"><div class="auth-user" id="eoAuthUser" style="display:none"><span class="tiny" id="eoAuthLabel">Admin</span><button type="button" id="eoAdminLogout">Sign out</button></div><input class="search" placeholder="⌕ Search games, teams..."><span class="tag" id="buildVersion" title="Application build identifier">BUILD V5.16.2</span><span class="sub" id="date"></span><span>♧</span><div class="avatar">EO</div></div></header>
+<div class="content">
+<section class="page active" id="page-home">
+ <div class="heading"><div><div class="eyebrow">Command overview</div><h2>Live Market Command Center</h2><div class="sub">Live public market data from Polymarket US and Kalshi. Market prices are provider data; model grades are not represented as verified picks.</div></div><span class="tag" id="liveOverallStatus">CONNECTING…</span></div>
+ <div class="grid stats">
+  <div class="card"><div class="statlabel">Polymarket US</div><div class="statval" id="polyStatus">—</div><div class="mini" id="polyMeta">Checking public feed</div></div>
+  <div class="card"><div class="statlabel">Kalshi</div><div class="statval" id="kalshiStatus">—</div><div class="mini" id="kalshiMeta">Checking public feed</div></div>
+  <div class="card"><div class="statlabel">Live market rows</div><div class="statval" id="marketRowCount">—</div><div class="mini">Returned by both feeds</div></div>
+  <div class="card"><div class="statlabel">League</div><div class="statval" id="selectedLeagueLabel">NBA</div><div class="mini">Choose a sport below</div></div>
+  <div class="card"><div class="statlabel">Last refreshed</div><div class="statval" id="lastRefresh" style="font-size:18px">—</div><div class="mini">Refresh manually or every 60 seconds</div></div>
+ </div>
+ <div class="card" style="margin-bottom:16px">
+  <div class="cardhead" style="flex-wrap:wrap"><div><h3>Live venue comparison</h3><div class="mini">Raw market prices from provider responses. No fabricated sample rows.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label for="liveLeague" class="mini">League</label><select id="liveLeague" style="background:#0a1a28;color:#fff;border:1px solid var(--line);border-radius:8px;padding:8px"><option value="nba">NBA</option><option value="nfl">NFL</option><option value="nhl">NHL</option><option value="cbb">CBB</option><option value="cfb">CFB</option></select><button class="btn" id="refreshLive">Refresh markets</button></div></div>
+  <div id="liveError" class="notice" style="display:none"></div>
+  <div class="tablewrap"><table><thead><tr><th>Matchup / Market</th><th>Venue</th><th>Yes / Side 1</th><th>No / Side 2</th><th>Start</th><th>Market link</th></tr></thead><tbody id="liveMarketRows"><tr><td colspan="6" class="muted">Loading live market data…</td></tr></tbody></table></div>
+  <div class="footerhint" id="liveDisclaimer">Loading feeds. Market prices are not betting recommendations. Model probabilities and grades require separate validation.</div>
+ </div>
+ <div class="grid cols-main">
+  <div class="card"><h3>What this dashboard currently verifies</h3><div class="listrow"><span>Polymarket US public market feed</span><b id="polyCheck">Pending</b></div><div class="listrow"><span>Kalshi public market feed</span><b id="kalshiCheck">Pending</b></div><div class="listrow"><span>Automatic execution</span><b class="red">Disabled</b></div><div class="listrow"><span>Historical performance</span><b>Not populated yet</b></div><p class="mini">A live market feed is not the same as a verified prediction. No pick is labeled A / ELITE or B / GOOD solely because a market is available.</p></div>
+  <div class="card"><h3>Next integration steps</h3><div class="listrow"><span>Game markets</span><b class="up">Live feed display</b></div><div class="listrow"><span>Player props</span><b>Coverage-dependent</b></div><div class="listrow"><span>Model validation</span><b>Pending backtesting</b></div><div class="listrow"><span>Smart Money</span><b>Requires activity / depth data</b></div><div class="listrow"><span>Trading</span><b class="red">Not enabled</b></div></div>
+ </div>
+</section>
+<section class="page" id="page-opportunities">
+ <div class="heading"><div><div class="eyebrow">Discovery & evaluation</div><h2>Opportunity Center</h2><div class="sub">Filter opportunities by sport, grade, market, edge and freshness.</div></div><span class="tag" id="oppFeedStatus">WAITING FOR LIVE FEED</span></div>
+ <div class="card" style="margin-bottom:13px"><div class="cardhead"><div><h3>Automatic opportunity discovery</h3><p class="mini">Manual scan is the default. Background schedules are not active until a server scheduler is configured.</p></div><span class="tag" id="scanModeStatus">MANUAL · OFF</span></div><div class="filters"><label>Scan mode <select id="scanMode"><option value="manual">Manual scan</option><option value="scheduled">Scheduled scan</option><option value="continuous">24/7 continuous</option></select></label><label>Interval <select id="scanInterval"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select></label><label><input type="checkbox" id="scanEnabled" style="display:inline-block;width:auto;margin:0 5px 0 0"> Enable mode</label><button class="btn" id="scanNow">Scan all five sports now</button><span class="mini" id="scanStatus" aria-live="polite">Ready for a manual scan.</span></div><div class="notice" id="scanNotice">Manual scanning is available. Scheduled and 24/7 preferences can be saved, but background execution requires a server-side scheduler and is not active in this deployment.</div></div>
+ <div class="card" style="margin-bottom:13px"><div class="cardhead"><div><h3>Model-scanned opportunities</h3><p class="mini">One row per game. EliteOdds highlights the model-favored side when a valid model exists; otherwise it clearly shows NO MODEL PICK. All baselines remain REVIEW until independently validated.</p></div><button class="btn ghost small" id="reloadScannedOpps">Refresh list</button></div><div class="tablewrap"><table><thead><tr><th>Sport</th><th>Game</th><th>Model lean / pick</th><th>Market</th><th>Pick probability</th><th>Market probability</th><th>Edge</th><th>Grade</th><th>Stats updated</th><th>Odds updated</th></tr></thead><tbody id="scannedOppRows"><tr><td colspan="10" class="muted">No automated scan results yet. Run a manual scan to discover upcoming games.</td></tr></tbody></table></div></div>
+ <div class="card"><div class="cardhead"><div><h3>Player Props</h3><p class="mini">Player markets are shown only when a sportsbook feed supplies a real player, stat line and price.</p></div><span class="tag warn">FEED SUPPORT REQUIRED</span></div><div class="notice" id="playerPropsNotice">No verified player-prop feed is connected to this Opportunity Center yet. EliteOdds will not invent player lines or projections. Player props will appear here when supported market data is available.</div><div class="filters"><select id="sportFilter"><option value="all">All sports</option><option>NBA</option><option>NFL</option><option>NHL</option><option>CBB</option><option>CFB</option></select><select id="gradeFilter"><option value="all">All grades</option><option>A / ELITE</option><option>B / GOOD</option><option>REVIEW</option><option>NO BET</option></select><select id="marketFilter"><option value="all">All markets</option><option value="moneyline">Moneyline</option><option value="spread">Spread</option><option value="total">Total</option><option value="player">Player props</option></select><select id="oppSort"><option value="newest">Sort: Newest</option><option value="venue">Sort: Venue</option></select><input id="oppSearch" placeholder="Search team or player"></div>
+ <div class="tablewrap"><table id="oppTable"><thead><tr><th>Sport</th><th>Matchup / Event</th><th>Market</th><th>Current price</th><th>Original price</th><th>Model probability</th><th>Edge</th><th>Grade</th><th>Smart Money</th><th>Freshness</th></tr></thead><tbody id="oppLiveRows"><tr><td colspan="10" class="muted">Open this page to load live market data.</td></tr></tbody></table></div><div class="notice" id="oppNotice">Live venue markets are displayed here. Model probabilities, grades, edge and Smart Money remain blank until independently validated; a market price alone is not a pick.</div></div>
+ <div class="grid sectiongrid" style="margin-top:13px"><div class="card"><h3>Opportunity qualification</h3><p class="muted">EliteOdds model 25% · probability / edge 25% · matchup support 20% · market quality 15% · data quality 10% · Smart Money 5%.</p></div><div class="card"><h3>Grade policy</h3><p><span class="tag elite">A / ELITE</span> <span class="tag good">B / GOOD</span> <span class="tag">REVIEW</span> <span class="tag">NO BET</span></p><p class="muted">No C grade. Thresholds require backtesting and calibration before production use.</p></div></div>
+</section>
+<section class="page" id="page-sport"><div class="heading"><div><div class="eyebrow">Sport workspace</div><h2 id="sportTitle">NBA Analytics</h2><div class="sub">Games, markets, player props, matchup data and model signals.</div></div><span class="tag">DATA CONNECTION REQUIRED</span></div><div class="card"><div class="cardhead"><div><h3 id="sportFeedHeading">Live market board</h3><p class="muted">Public market prices from Polymarket US and Kalshi.</p></div><button class="btn" id="sportRefresh">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Matchup</th><th>Venue</th><th>Market</th><th>Side 1</th><th>Side 2</th><th>Start</th></tr></thead><tbody id="sportLiveRows"><tr><td colspan="6" class="muted">Select a sport to load live markets.</td></tr></tbody></table></div><div class="notice">This page displays available market data only. Player props, injury verification, model probabilities and grades are not assumed to exist when the feed does not provide them.</div></div></section>
+<section class="page" id="page-lab">
+ <div class="heading"><div><div class="eyebrow">Five-sport model workspace</div><h2>Prediction Lab</h2><div class="sub">Run a transparent matchup model, inspect its inputs and compare it with market probability.</div></div><span class="tag warn">BASELINES · NOT VALIDATED</span></div>
+ <div class="notice">CBB and CFB load provider-backed team ratings. NBA, NFL and NHL now attempt automatic ESPN schedule-derived recent-form inputs when team and venue matching is confirmed. ESPN is an unofficial public endpoint, so these inputs are marked PARTIAL and never unlock A/B grades. Missing or ambiguous data remains REVIEW. Every run is saved to prediction history when your account and database are available. Live trading remains locked.</div>
+ <div class="card"><div class="grid sectiongrid">
+  <label>Sport<select id="labSport"><option value="nba">NBA</option><option value="nfl">NFL</option><option value="nhl">NHL</option><option value="cbb">College Basketball</option><option value="cfb">College Football</option></select></label>
+  <label>Prediction type<select id="labKind"><option value="game">Matchup / moneyline</option><option value="prop">Player prop</option></select></label>
+  <label id="labHomeWrap">Home team / player<input id="labHome" placeholder="e.g. Boston Celtics / Duke"></label>
+  <label id="labAwayWrap">Away team / opponent<input id="labAway" placeholder="e.g. New York Knicks / UNC"></label>
+  <label>Selection<select id="labSelection"><option value="home">Home team</option><option value="away">Away team</option></select></label>
+  <label class="lab-manual">Home rating<input id="labHomeRating" type="number" step="0.1" placeholder="Comparable rating"></label>
+  <label class="lab-manual">Away rating<input id="labAwayRating" type="number" step="0.1" placeholder="Comparable rating"></label>
+  <label>No-vig market probability (0–1)<input id="labMarketProb" type="number" min="0.001" max="0.999" step="0.001" placeholder="Optional, e.g. 0.54"></label>
+  <label>Rating / game-log data source<input id="labSource" placeholder="Provider, URL or source notes"></label>
+  <label class="lab-game">Home advantage override<input id="labHomeAdv" type="number" step="0.1" placeholder="Sport default if blank"></label>
+  <label class="lab-game">Rest differential (days)<input id="labRest" type="number" step="1" placeholder="Home rest minus away rest"></label>
+  <label class="lab-game">Recent form rating difference<input id="labForm" type="number" step="0.1" placeholder="Optional, sourced"></label>
+  <label class="lab-game">Injury rating difference<input id="labInjury" type="number" step="0.1" placeholder="Optional, sourced"></label>
+  <label class="lab-game lab-nhl">Special teams rating difference<input id="labSpecial" type="number" step="0.1" placeholder="NHL only"></label>
+  <label class="lab-game lab-nba">Pace difference<input id="labPace" type="number" step="0.1" placeholder="Optional"></label>
+  <label class="lab-game lab-nfl">QB rating difference<input id="labQb" type="number" step="0.1" placeholder="Optional"></label>
+  <label class="lab-game lab-nhl">Goalie rating difference<input id="labGoalie" type="number" step="0.1" placeholder="Optional"></label>
+  <label class="lab-game lab-cbb">Efficiency difference<input id="labEfficiency" type="number" step="0.1" placeholder="Optional; CBB provider value auto-used"></label>
+  <label class="lab-game lab-cfb">Schedule strength difference<input id="labSchedule" type="number" step="0.1" placeholder="Optional"></label>
+  <label class="lab-prop" style="display:none">Prop line<input id="labLine" type="number" step="0.5" placeholder="e.g. 24.5"></label>
+  <label class="lab-prop" style="display:none">Recent game log values (JSON array)<textarea id="labSamples" rows="3" placeholder="[21, 28, 19, 31, 26, 24, 29, 18]"></textarea></label>
+  <label class="lab-prop" style="display:none">Season average<input id="labSeasonAvg" type="number" step="0.1" placeholder="Optional"></label>
+ </div><p style="margin-top:14px"><button class="btn primary" id="labRun">Run & save prediction</button> <span class="mini" id="labStatus" aria-live="polite">Select a sport and matchup to begin.</span></p></div>
+ <div class="card" id="labResult" style="display:none"><div class="cardhead"><div><h3>Model result</h3><p class="mini" id="labModelName"></p></div><span class="tag warn" id="labGrade">REVIEW</span></div><div class="grid stats"><div class="card"><div class="statlabel">Selected probability</div><div class="statval" id="labModelProb">—</div></div><div class="card"><div class="statlabel">Market probability</div><div class="statval" id="labMarketOut">—</div></div><div class="card"><div class="statlabel">Edge</div><div class="statval" id="labEdge">—</div></div><div class="card"><div class="statlabel">Expected value</div><div class="statval" id="labEv">—</div></div></div><p class="mini" id="labFreshness">Statistics updated: — · Odds updated: —</p><div class="grid sectiongrid"><div><h3>Why this grade?</h3><ul id="labReasons" class="mini"></ul></div><div><h3>Model inputs & data</h3><pre id="labData" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#081521;padding:12px;border-radius:8px;max-height:320px;overflow:auto"></pre></div></div><p class="mini muted" id="labWarning"></p><button class="btn" id="labPaper">Load selection into paper ledger</button></div>
+</section>
+<section class="page" id="page-smart"><div class="heading"><div><div class="eyebrow">Market intelligence</div><h2>Smart Money Intelligence</h2><div class="sub">Observed public price movement and available market activity. Anonymous activity is not proof of professional trading.</div></div><span class="tag warn" id="smartStatus">CHECKING DATA</span></div><div class="grid sectiongrid"><div class="card"><h3>Market Activity</h3><div class="metric" id="smartActivity">Loading…</div><p class="muted" id="smartActivityNote">Checking stored public market snapshots.</p></div><div class="card"><h3>Price Movement</h3><div class="metric" id="smartMoves">—</div><p class="muted">Markets with a move of at least 3 percentage points across stored snapshots.</p></div><div class="card"><h3>Liquidity & Depth</h3><div class="metric" id="smartLiquidity">Not measured</div><p class="muted">Depth is only shown when a provider returns a usable order book.</p></div><div class="card"><h3>Per-pick signal</h3><div class="metric" id="smartSignal">NEUTRAL / UNMEASURED</div><p class="muted">No signal is assigned without comparable stored activity data. Smart Money remains a maximum 5% model input.</p></div></div><div class="card"><h3>Observed market moves</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th>Market</th><th>Sport</th><th>Prior</th><th>Current</th><th>Change</th><th>Observed</th></tr></thead><tbody id="smartRows"><tr><td colspan="7" class="muted">Loading stored market snapshots…</td></tr></tbody></table></div><p class="mini muted" id="smartNote">Market moves are not evidence of trader identity or intent.</p></div></section>
+<section class="page" id="page-performance"><div class="heading"><div><div class="eyebrow">Accountability</div><h2>Performance Transparency</h2><div class="sub">Metrics are calculated only from saved and settled records.</div></div><span class="tag" id="perfStatus">LOADING</span></div><div class="grid stats"><div class="card"><div class="statlabel">Win rate</div><div class="statval" id="perfWin">—</div></div><div class="card"><div class="statlabel">ROI</div><div class="statval" id="perfRoi">—</div></div><div class="card"><div class="statlabel">CLV</div><div class="statval" id="perfClv">—</div></div><div class="card"><div class="statlabel">A / ELITE record</div><div class="statval" id="perfElite">—</div></div><div class="card"><div class="statlabel">B / GOOD record</div><div class="statval" id="perfGood">—</div></div></div><div class="card"><h3>Pick History</h3><p class="muted">Saved prediction records. Settled outcomes only contribute to the performance metrics above.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Sport</th><th>Market</th><th>Selection</th><th>Model probability</th><th>Result</th></tr></thead><tbody id="perfRows"><tr><td colspan="6" class="muted">Loading pick history…</td></tr></tbody></table></div><p class="mini muted" id="perfNote"></p></div></section>
+<section class="page" id="page-health"><div class="heading"><div><div class="eyebrow">Reliability & calibration</div><h2>Model Health Monitor</h2><div class="sub">Measured calibration, probability drift, database and provider snapshot freshness.</div></div><span class="tag warn" id="healthStatus">CHECKING</span></div><div class="grid sectiongrid"><div class="card"><h3>Calibration & Brier Score</h3><div class="metric" id="healthBrier">Pending sample</div><p class="muted" id="healthBrierNote">Requires settled predictions with recorded probabilities.</p></div><div class="card"><h3>Probability Drift</h3><div class="metric" id="healthDrift">Pending</div><p class="muted" id="healthDriftNote">Requires adequate recent and prior samples.</p></div><div class="card"><h3>Feed Health</h3><div class="metric gold" id="healthFeed">Unverified</div><p class="muted" id="healthFeedNote">Provider and stored snapshot freshness.</p></div><div class="card"><h3>Injuries & Lineups</h3><div class="metric gold" id="healthInjuries">Unverified</div><p class="muted" id="healthInjuryNote">A feed is not considered verified without a configured source and recent data.</p></div></div><div class="card"><h3>System checks</h3><div id="healthChecks" class="listrow">Loading system checks…</div></div></section>
+<section class="page" id="page-system"><div class="heading"><div><div class="eyebrow">Platform diagnostics</div><h2>System & Model Health Check</h2><div class="sub">Read-only system checks and deterministic model self-tests. Synthetic tests do not prove predictive accuracy.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag warn" id="systemCheckStatus">NOT RUN</span><button class="btn primary" id="runSystemCheck">RUN FULL SYSTEM CHECK</button></div></div><div class="grid stats"><div class="card"><div class="statlabel">Passed</div><div class="statval" id="systemPassed">—</div></div><div class="card"><div class="statlabel">Failed</div><div class="statval" id="systemFailed">—</div></div><div class="card"><div class="statlabel">Warnings</div><div class="statval" id="systemWarnings">—</div></div><div class="card"><div class="statlabel">Not tested</div><div class="statval" id="systemNotTested">—</div></div><div class="card"><div class="statlabel">Last check</div><div class="statval" id="systemCheckedAt" style="font-size:16px">—</div></div></div><div class="card"><div class="cardhead"><h3>System and provider checks</h3><span class="mini" id="systemDuration">No check run</span></div><div id="systemCheckRows" class="listrow">Press RUN FULL SYSTEM CHECK to begin.</div></div><div class="card"><h3>Model self-tests</h3><p class="muted">Each sport model receives controlled test ratings. A pass means the calculation ran and returned a valid probability pair; it does not mean the model is trained, calibrated, or profitable.</p><div id="systemModelRows" class="listrow">No model tests run yet.</div></div><div class="notice" id="systemCheckNotes">Provider live requests are intentionally excluded to avoid consuming API quota. API key presence is not the same as a successful live connection. Live betting remains disabled.</div></section>
+<section class="page" id="page-lifecycle"><div class="heading"><div><div class="eyebrow">Audit trail</div><h2>Opportunity Lifecycle</h2><div class="sub">Published opportunity records and their recorded history.</div></div><span class="tag warn" id="lifeStatus">LOADING</span></div><div class="card"><h3>Tracked opportunities</h3><div class="tablewrap"><table><thead><tr><th>Published</th><th>Sport</th><th>Event / selection</th><th>Grade</th><th>Original price</th><th>Current price</th><th>Status</th><th>History</th></tr></thead><tbody id="lifeRows"><tr><td colspan="8" class="muted">Loading opportunity records…</td></tr></tbody></table></div><p class="mini muted" id="lifeNote">History appears after opportunities have been published into the database.</p></div><div class="card"><h3>Selected opportunity history</h3><div id="lifeDetail" class="muted">Select “View history” on an opportunity.</div></div></section>
+<section class="page" id="page-execution"><div class="heading"><div><div class="eyebrow">Order management</div><h2>Auto Execution Center</h2><div class="sub">Multi-user exchange connections, paper mode, risk controls and order audit trail.</div></div><span class="tag warn" id="execLock">PLATFORM LOCK · LIVE OFF</span></div><div class="notice">Real-money execution is hard-locked in this release. Save paper-trading risk limits now; no automatic or live order can be submitted. Each member's exchange credentials are isolated and encrypted server-side when configured.</div><div class="grid sectiongrid"><div class="card"><div class="cardhead"><h3>Polymarket US</h3><span class="tag" id="execPoly">Checking…</span></div><p class="muted">Individual account connection · US API · encrypted server-side credentials.</p><label class="mini">API Key ID<input id="connPolyKey" type="text" autocomplete="off" placeholder="Polymarket US Key ID"></label><label class="mini">Secret Key<input id="connPolySecret" type="password" autocomplete="new-password" placeholder="Polymarket US developer secret"></label><p><button class="btn small" id="connPolySave">Save Polymarket connection</button> <button class="btn small" id="connPolyTest">Test Connection</button> <button class="btn danger small" id="connPolyRemove">Disconnect</button></p><div class="mini" id="connPolyMessage">Credentials are encrypted before storage. Saved status does not yet verify exchange authentication.</div></div><div class="card"><div class="cardhead"><h3>Kalshi</h3><span class="tag" id="execKalshi">Checking…</span></div><p class="muted">Individual account connection · API Key ID + RSA private key PEM · encrypted server-side credentials.</p><label class="mini">API Key ID<input id="connKalshiKey" type="text" autocomplete="off" placeholder="Kalshi API Key ID"></label><label class="mini">Private Key PEM<input id="connKalshiSecret" type="password" autocomplete="new-password" placeholder="Paste private key PEM"></label><p><button class="btn small" id="connKalshiSave">Save Kalshi connection</button> <button class="btn danger small" id="connKalshiRemove">Disconnect</button></p><div class="mini" id="connKalshiMessage">Private key is encrypted before storage. Saved status does not yet verify exchange authentication.</div></div><div class="card"><h3>Execution mode</h3><p><span class="tag elite">PAPER MODE</span> <span class="tag">A / ELITE ONLY</span></p><p class="muted">Paper simulation and manual review only. The live switch is intentionally unavailable.</p><div class="listrow"><span>Automatic execution</span><b class="red">OFF · platform locked</b></div><div class="listrow"><span>Emergency stop</span><b class="red">ON</b></div></div><div class="card"><h3>Risk controls</h3><div class="listrow"><span>Per-order cap</span><b id="execOrderVal">$10</b></div><div class="listrow"><span>Daily spend cap</span><b id="execDailyVal">$25</b></div><div class="listrow"><span>Maximum open positions</span><b id="execOpenVal">2</b></div><div class="listrow"><span>Minimum edge</span><b id="execEdgeVal">2 pp</b></div></div></div><div class="card" style="margin-top:16px"><h3>Paper-trading risk limits</h3><div class="grid sectiongrid"><label>Max per order ($)<input id="execOrder" type="number" min="1" max="500" value="10"></label><label>Daily spend cap ($)<input id="execDaily" type="number" min="1" max="5000" value="25"></label><label>Max open positions<input id="execOpen" type="number" min="1" max="20" value="2"></label><label>Minimum edge (percentage points)<input id="execEdge" type="number" min="0" max="30" step="0.25" value="2"></label></div><p><button class="btn primary" id="execSave">Save paper risk limits</button> <span class="mini" id="execMessage">Sign in to save per-account settings.</span></p><p class="mini muted">These limits are stored per account. They do not authorize live trading. Before live activation, the platform still needs venue-specific conformance tests, reconciliation, duplicate protection, spend enforcement and a formal opt-in.</p></div><div class="card" style="margin-top:16px"><div class="cardhead"><h3>Five-Sport Paper Trading Ledger</h3><span class="tag elite">SIMULATION ONLY</span></div><p class="mini muted">Record a test ticket using a model probability and decimal odds from your chosen source. Values entered here are operator-supplied, not independently validated picks. Edge uses raw implied probability from the entered decimal odds; no-vig adjustment is not yet applied. No exchange order is sent.</p><div class="grid sectiongrid"><label>Sport<select id="paperSport"><option value="nba">NBA</option><option value="nfl">NFL</option><option value="nhl">NHL</option><option value="cbb">College Basketball</option><option value="cfb">College Football</option></select></label><label>Event / matchup<input id="paperEvent" maxlength="180" placeholder="e.g. Duke vs North Carolina"></label><label>Scheduled start (optional)<input id="paperEventStart" type="datetime-local"></label><label>Market type<select id="paperMarket"><option value="moneyline">Moneyline</option><option value="spread">Spread</option><option value="total">Total</option><option value="player_prop">Player prop</option><option value="event_contract">Event contract</option><option value="other">Other</option></select></label><label>Selection<input id="paperSelection" maxlength="120" placeholder="e.g. Duke to win"></label><label>Venue<select id="paperVenue"><option value="sportsbook">Sportsbook</option><option value="polymarket_us">Polymarket US</option><option value="kalshi">Kalshi (optional)</option><option value="manual">Manual test</option></select></label><label>Model probability (0–1)<input id="paperModelProb" type="number" min="0.001" max="0.999" step="0.001" placeholder="0.56"></label><label>Decimal odds<input id="paperOdds" type="number" min="1.01" max="100" step="0.01" placeholder="1.91"></label><label>Stake ($)<input id="paperStake" type="number" min="1" max="500" step="0.50" value="5"></label></div><p><button class="btn primary" id="paperCreate">Record paper trade</button> <button class="btn ghost" id="paperRefresh">Refresh ledger</button> <button class="btn ghost" id="paperAutoSettle">Check verified final scores</button> <span class="mini" id="paperMessage" aria-live="polite">Sign in and apply migration 007 to begin.</span></p><div class="grid stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0"><div class="card"><div class="statlabel">Open</div><div class="statval" id="paperOpen">—</div></div><div class="card"><div class="statlabel">Settled</div><div class="statval" id="paperSettled">—</div></div><div class="card"><div class="statlabel">Open stake</div><div class="statval" id="paperOpenStake">—</div></div><div class="card"><div class="statlabel">Realized P&amp;L</div><div class="statval" id="paperPnl">—</div></div></div><div class="tablewrap"><table><thead><tr><th>Created</th><th>Sport</th><th>Event / selection</th><th>Stake</th><th>Odds</th><th>Model</th><th>Edge</th><th>Status</th><th>P&amp;L</th><th>Settle</th></tr></thead><tbody id="paperRows"><tr><td colspan="10" class="muted">No paper trades loaded.</td></tr></tbody></table></div><p class="mini muted">Manually settled outcomes are for simulation tracking only. Use verified final scores before using results for calibration. REVIEW / NO BET records may be logged as experiments but are never promoted to recommendations.</p></div></section>
+<section class="page" id="page-alerts"><div class="heading"><div><div class="eyebrow">Notifications</div><h2>Alerts & Notifications</h2><div class="sub">Observed market movement alerts from saved snapshots. Additional push and in-app subscriptions require user notification setup.</div></div><span class="tag" id="alertStatus">LOADING</span></div><div class="card"><h3>Market movement alerts</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th>Market</th><th>Sport</th><th>Prior</th><th>Current</th><th>Move</th><th>Direction</th></tr></thead><tbody id="alertRows"><tr><td colspan="7" class="muted">Loading alerts…</td></tr></tbody></table></div><p class="mini muted" id="alertNote">Alerts require stored market snapshots; no alerts are fabricated.</p></div><div class="card"><h3>Notification delivery</h3><p class="muted">Discord connection and test-message controls are available in the Discord Integration page. Browser push notifications are not enabled in this build.</p></div></section>
+<section class="page" id="page-discord"><div class="heading"><div><div class="eyebrow">Community distribution</div><h2>Discord Integration</h2><div class="sub">Send qualifying EliteOdds opportunities to your own Discord channel.</div></div><span class="tag" id="discordStatus">Not connected</span></div>
+<div class="notice">Create a channel webhook in Discord: Edit Channel → Integrations → Webhooks → New Webhook → Copy Webhook URL. Keep that URL private. EliteOdds stores it encrypted on the server; it is never displayed again after saving.</div>
+<div class="grid sectiongrid"><div class="card"><h3>Connect your Discord channel</h3><p class="muted">Paste a Discord channel webhook URL. Each EliteOdds user has a separate connection.</p><label for="discordWebhook">Webhook URL</label><input id="discordWebhook" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." style="display:block;width:100%;margin:8px 0 12px;background:#0a1a28;border:1px solid var(--line);color:#fff;border-radius:8px;padding:11px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="discordSave">Save connection</button><button class="btn ghost" id="discordTest">Send test message</button><button class="btn danger" id="discordRemove">Disconnect</button></div><p class="mini" id="discordMessage" aria-live="polite">Sign in is required to save a personal webhook.</p></div>
+<div class="card"><h3>Pick publishing rules</h3><div class="listrow"><span>A / ELITE opportunities</span><b class="up">Eligible</b></div><div class="listrow"><span>B / GOOD opportunities</span><b class="up">Eligible</b></div><div class="listrow"><span>REVIEW / NO BET</span><b class="red">Never publish as picks</b></div><div class="listrow"><span>Expired / stale opportunities</span><b class="gold">Suppress</b></div><p class="muted">The publishing endpoint supports authenticated manual sends. Automatic scan-to-Discord publishing still needs to be connected to a verified opportunity publisher.</p></div>
+<div class="card"><h3>Discord message preview</h3><div class="tag elite">A / ELITE</div><h3 style="margin-top:10px">NBA · Example matchup</h3><div class="listrow"><span>Market</span><b>Team moneyline</b></div><div class="listrow"><span>Price</span><b>Provider verified price</b></div><div class="listrow"><span>Model probability</span><b>Calculated probability</b></div><div class="listrow"><span>Edge</span><b class="up">Calculated edge</b></div><div class="listrow"><span>Smart Money</span><b>CONFIRMS / NEUTRAL / CONFLICTS</b></div><div class="mini">Preview only — no real pick is being recommended.</div></div>
+<div class="card"><h3>Publishing safeguards</h3><p>✓ Per-user private webhook</p><p>✓ Encrypted server-side storage</p><p>✓ A / ELITE and B / GOOD only</p><p>✓ No stale or expired picks</p><p>✓ Test message before publishing</p><p class="mini">Do not post your webhook URL in chat or commit it to GitHub.</p></div></div></section>
+<section class="page" id="page-account"><div class="heading"><div><div class="eyebrow">Personal workspace</div><h2>My Account</h2><div class="sub">Individual user profile, account connections, preferences and subscription readiness.</div></div></div><div class="grid sectiongrid"><div class="card"><h3>Profile & Security</h3><p class="muted">Multi-user authentication foundation exists in the project; production account screens and full API tenant isolation still need completion.</p></div><div class="card"><h3>Connected Exchanges</h3><p class="muted">Each user connects their own authorized Polymarket US and/or Kalshi account. No shared trading account.</p></div><div class="card"><h3>Preferences</h3><p class="muted">Sports, markets, alert thresholds, minimum edge and grade filters.</p></div><div class="card"><h3>Membership & Billing</h3><p class="muted">Subscription plans and payment processing are planned for launch; billing is not enabled in this build.</p></div></div></section>
+</div></main></div>
+<script>
+const titles={home:'Sports Intelligence Command Center',opportunities:'Opportunity Center',lab:'Prediction Lab',nba:'NBA Analytics',nfl:'NFL Analytics',nhl:'NHL Analytics',cbb:'College Basketball Analytics',cfb:'College Football Analytics',smart:'Smart Money Intelligence',performance:'Performance Transparency',health:'Model Health Monitor',system:'System & Model Health Check',lifecycle:'Opportunity Lifecycle',execution:'Auto Execution Center',alerts:'Notifications & Alerts',discord:'Discord Integration',account:'My Account'};
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));let id=p.startsWith('sport:')?'sport':p;let el=document.getElementById('page-'+id);if(!el){p='home';el=document.getElementById('page-home')}el.classList.add('active');document.getElementById('topTitle').textContent=titles[p]||titles[id]||'EliteOdds V5';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p.startsWith('sport:')){document.getElementById('sportTitle').textContent=p.slice(6)+' Analytics';const note=document.querySelector('#page-sport .notice');if(note)note.textContent='This workspace filters games and market feeds to '+p.slice(6)+'. Use it to review that sport only; available markets are not automatically picks, and missing player props or model data will be labeled clearly.';}document.getElementById('side').classList.remove('open');}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
+document.querySelectorAll('.nav button').forEach(b=>{if(['nba','nfl','nhl','cbb','cfb'].includes(b.dataset.page))b.addEventListener('click',()=>{showPage('sport:'+b.dataset.page.toUpperCase())})});
+document.getElementById('menu').addEventListener('click',()=>document.getElementById('side').classList.toggle('open'));
+
+
+const labSport=document.getElementById('labSport');
+function labFields(){const s=labSport.value,kind=document.getElementById('labKind').value,isProp=kind==='prop';const show=(selector,yes)=>document.querySelectorAll(selector).forEach(x=>x.style.display=yes?'block':'none');show('.lab-manual',false);show('.lab-game',!isProp);show('.lab-prop',isProp);show('.lab-nba',!isProp&&s==='nba');show('.lab-nfl',!isProp&&s==='nfl');show('.lab-nhl',!isProp&&s==='nhl');show('.lab-cbb',!isProp&&s==='cbb');show('.lab-cfb',!isProp&&s==='cfb');document.getElementById('labHomeWrap').firstChild.textContent=isProp?'Player name':'Home team / player';document.getElementById('labAwayWrap').style.display=isProp?'none':'block';const sel=document.getElementById('labSelection');sel.innerHTML=isProp?'<option value="over">Over</option><option value="under">Under</option>':'<option value="home">Home team</option><option value="away">Away team</option>';if(isProp&&['cbb','cfb'].includes(s))document.getElementById('labStatus').textContent='Player-prop baseline currently supports NBA, NFL and NHL only.';else if(!isProp&&['nba','nfl','nhl'].includes(s))document.getElementById('labStatus').textContent='Team form and rest data will be requested automatically from ESPN; venue matching is required.';}
+labSport.addEventListener('change',labFields);document.getElementById('labKind').addEventListener('change',labFields);labFields();
+let labLast=null;
+document.getElementById('labRun').addEventListener('click',async()=>{
+ const status=document.getElementById('labStatus'),btn=document.getElementById('labRun');const sport=labSport.value,kind=document.getElementById('labKind').value,home=document.getElementById('labHome').value.trim(),away=document.getElementById('labAway').value.trim(),selection=document.getElementById('labSelection').value;
+ if(!home||(!away&&kind==='game')){status.textContent='Enter the required player or both team names.';return;}
+ if(kind==='prop'&&['cbb','cfb'].includes(sport)){status.textContent='Player-prop models currently support NBA, NFL and NHL only.';return;}
+ const body=kind==='prop'?{type:sport+'-prop',sport,playerName:home,selection,save:true,dataQuality:'unverified',marketType:'player_prop',ratingSource:document.getElementById('labSource').value.trim()||null}:{type:sport+'-game',sport,homeTeam:home,awayTeam:away,selection,save:true,dataQuality:'unverified',marketType:'moneyline',ratingSource:document.getElementById('labSource').value.trim()||null};
+ const add=(key,id)=>{const v=document.getElementById(id).value;if(v!=='')body[key]=Number(v);};
+ add('marketProbability','labMarketProb');
+ if(kind==='prop'){add('line','labLine');add('seasonAverage','labSeasonAvg');try{body.samples=JSON.parse(document.getElementById('labSamples').value||'[]');}catch(_){status.textContent='Game log must be a valid JSON number array.';return;}if(!Number.isFinite(body.line)||!Array.isArray(body.samples)||body.samples.length<8){status.textContent='Enter a prop line and at least 8 game-log values.';return;}}
+ else{add('homeRating','labHomeRating');add('awayRating','labAwayRating');add('homeAdvantage','labHomeAdv');add('restDiff','labRest');add('formDiff','labForm');add('injuryRatingDiff','labInjury');add('specialTeamsDiff','labSpecial');add('paceDiff','labPace');add('quarterbackRatingDiff','labQb');add('goalieRatingDiff','labGoalie');add('efficiencyDiff','labEfficiency');add('scheduleStrengthDiff','labSchedule');}
+ btn.disabled=true;btn.textContent='Running model…';status.textContent='Requesting automatic team data, model and sportsbook market…';
+ try{const r=await fetch('/api/engine',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Prediction failed');labLast={body,data:d};const e=d.evaluation||{},pred=d.prediction||{};document.getElementById('labResult').style.display='block';document.getElementById('labModelName').textContent=(pred.model||'Model')+' · '+(d.version||'');document.getElementById('labGrade').textContent=e.grade||'REVIEW';document.getElementById('labModelProb').textContent=e.modelProbability==null?'—':(e.modelProbability*100).toFixed(1)+'%';document.getElementById('labMarketOut').textContent=e.marketProbability==null?'Unavailable':(e.marketProbability*100).toFixed(1)+'%';document.getElementById('labEdge').textContent=e.edgePp==null?'—':(e.edgePp>0?'+':'')+e.edgePp.toFixed(2)+' pp';document.getElementById('labEv').textContent=e.expectedValuePct==null?'—':(e.expectedValuePct>0?'+':'')+e.expectedValuePct.toFixed(2)+'%';document.getElementById('labReasons').innerHTML=(e.reasons||[]).map(x=>'<li>'+eoEsc(x)+'</li>').join('')||'<li>No additional grade reasons.</li>';document.getElementById('labData').textContent=JSON.stringify({generatedAt:d.generatedAt,audit:d.audit,prediction:pred,dataContext:d.dataContext||null,evaluation:e,persistence:d.persistence,predictionId:d.predictionId||null},null,2);document.getElementById('labWarning').textContent=pred.warning||e.warning||'Baseline only; independently validate before relying on this output.';const fr=d.dataFreshness||{};const fmtFresh=v=>v?new Date(v).toLocaleString():'Not provided';document.getElementById('labFreshness').textContent='Statistics updated: '+fmtFresh(fr.statisticsFetchedAt)+' · Odds fetched: '+fmtFresh(fr.oddsFetchedAt)+' · Last bookmaker update: '+fmtFresh(fr.oddsLastBookUpdate);status.textContent='Prediction complete. '+(d.persistence==='saved'?'Saved to prediction history.':'Not saved; check sign-in and database status.');
+ }catch(err){status.textContent=err.message;}finally{btn.disabled=false;btn.textContent='Run & save prediction';}
+});
+document.getElementById('labPaper').addEventListener('click',()=>{if(!labLast)return;const {body,data}=labLast;const prob=data.evaluation&&data.evaluation.modelProbability;if(!(prob>0&&prob<1)){document.getElementById('labStatus').textContent='No valid model probability to transfer.';return;}showPage('execution');document.getElementById('paperSport').value=body.sport;document.getElementById('paperEvent').value=body.playerName||body.homeTeam+' vs '+body.awayTeam;document.getElementById('paperSelection').value=body.type.endsWith('-prop')?body.playerName+' '+body.selection:(body.selection==='away'?body.awayTeam:body.homeTeam);document.getElementById('paperMarket').value=body.type.endsWith('-prop')?'player_prop':'moneyline';document.getElementById('paperModelProb').value=prob.toFixed(4);document.getElementById('paperMessage').textContent='Model probability transferred. Enter current decimal odds and stake, then record as paper-only.';});
+async function discordAction(action){const msg=document.getElementById('discordMessage');msg.textContent='Working…';try{const body={action};if(action==='save')body.webhookUrl=document.getElementById('discordWebhook').value;const r=await fetch('/api/discord',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw new Error(data.error||'Request failed');msg.textContent=action==='save'?'Discord connection saved securely.':action==='test'?'Test message sent to Discord.':'Done.';if(action==='save')document.getElementById('discordWebhook').value='';if(action==='save'||action==='remove')loadDiscordStatus();}catch(e){msg.textContent=e.message;}}
+async function loadDiscordStatus(){try{const r=await fetch('/api/discord',{credentials:'same-origin'});const d=await r.json();document.getElementById('discordStatus').textContent=d.connected?'Connected':'Not connected';}catch{document.getElementById('discordStatus').textContent='Sign in required';}}
+document.getElementById('discordSave').addEventListener('click',()=>discordAction('save'));document.getElementById('discordTest').addEventListener('click',()=>discordAction('test'));document.getElementById('discordRemove').addEventListener('click',async()=>{if(!confirm('Disconnect your Discord channel?'))return;try{const r=await fetch('/api/discord',{method:'DELETE',credentials:'same-origin'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');document.getElementById('discordMessage').textContent='Discord disconnected.';loadDiscordStatus();}catch(e){document.getElementById('discordMessage').textContent=e.message;}});loadDiscordStatus();
+document.getElementById('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const sf=document.getElementById('sportFilter'),gf=document.getElementById('gradeFilter');function filter(){document.querySelectorAll('#oppTable tbody tr').forEach(r=>{r.style.display=(sf.value==='all'||r.dataset.sport===sf.value)&&(gf.value==='all'||r.dataset.grade===gf.value)?'':'none'})}sf.addEventListener('change',filter);gf.addEventListener('change',filter);
+
+async function loadLiveMarkets(){
+ const league=document.getElementById('liveLeague').value;
+ const rows=document.getElementById('liveMarketRows');
+ const err=document.getElementById('liveError');
+ const refresh=document.getElementById('refreshLive');
+ document.getElementById('selectedLeagueLabel').textContent=league.toUpperCase();
+ err.style.display='none'; refresh.disabled=true; refresh.textContent='Loading…';
+ rows.innerHTML='<tr><td colspan="6" class="muted">Fetching live provider data…</td></tr>';
+ const qs='league='+encodeURIComponent(league)+'&limit=20&marketType=moneyline';
+ const jobs=[
+  fetch('/api/games?'+qs,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||d.ok===false)throw new Error(d.error||'Polymarket request failed');return d;}),
+  fetch('/api/venues?v=kalshi&'+qs,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||d.ok===false)throw new Error(d.error||'Kalshi request failed');return d;})
+ ];
+ const results=await Promise.allSettled(jobs);
+ const feeds=[
+  {name:'Polymarket US',data:results[0].status==='fulfilled'?results[0].value:null,error:results[0].status==='rejected'?results[0].reason.message:null},
+  {name:'Kalshi',data:results[1].status==='fulfilled'?results[1].value:null,error:results[1].status==='rejected'?results[1].reason.message:null}
+ ];
+ function fmtPrice(side){
+  if(!side)return '—';
+  let p=side.price!=null?Number(side.price):side.pct!=null?Number(side.pct)/100:null;
+  if(p==null||!Number.isFinite(p))return side.name||'—';
+  if(p>1&&p<=100)p/=100;
+  return Math.round(p*1000)/10+'¢';
+ }
+ function dateText(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString();}
+ const all=[];
+ feeds.forEach(f=>{
+  const data=f.data;
+  const games=data&&(Array.isArray(data.games)?data.games:Array.isArray(data.events)?data.events:[]);
+  const ok=!!data;
+  const status=document.getElementById(f.name==='Kalshi'?'kalshiStatus':'polyStatus');
+  const meta=document.getElementById(f.name==='Kalshi'?'kalshiMeta':'polyMeta');
+  const check=document.getElementById(f.name==='Kalshi'?'kalshiCheck':'polyCheck');
+  status.textContent=ok?'LIVE':'ERROR';status.className='statval '+(ok?'up':'red');
+  meta.textContent=ok?(games.length+' market events returned'):(f.error||'Feed unavailable');
+  check.textContent=ok?'Responding':'Unavailable';check.className=ok?'up':'red';
+  games.forEach(g=>{
+   const sides=Array.isArray(g.sides)?g.sides:[];
+   const side1=sides[0]||{};
+   const side2=sides[1]||{};
+   const title=g.eventTitle||g.title||g.name||'Untitled event';
+   const market=g.marketType||g.market_type||'market';
+   const url=g.marketUrl||g.url||g.market_url||'';
+   all.push({title,market,venue:f.name,side1:fmtPrice(side1),side2:fmtPrice(side2),side1name:side1.name||'Yes',side2name:side2.name||'No',start:g.startTime||g.start_time||g.startDate||null,url});
+  });
+ });
+ document.getElementById('polyCheck').textContent=feeds[0].data?'Responding':'Unavailable';
+ document.getElementById('kalshiCheck').textContent=feeds[1].data?'Responding':'Unavailable';
+ document.getElementById('liveOverallStatus').textContent=feeds.every(f=>f.data)?'BOTH FEEDS LIVE':feeds.some(f=>f.data)?'PARTIAL FEED':'FEEDS UNAVAILABLE';
+ document.getElementById('marketRowCount').textContent=all.length;
+ document.getElementById('lastRefresh').textContent=new Date().toLocaleTimeString();
+ if(!all.length){
+  rows.innerHTML='<tr><td colspan="6" class="muted">No markets were returned for '+league.toUpperCase()+'. Try another league or refresh.</td></tr>';
+ }else{
+  rows.innerHTML=all.slice(0,100).map(x=>'<tr><td><strong>'+escapeLive(x.title)+'</strong><div class="mini">'+escapeLive(x.market)+'</div></td><td>'+escapeLive(x.venue)+'</td><td>'+escapeLive(x.side1name)+': <strong>'+escapeLive(x.side1)+'</strong></td><td>'+escapeLive(x.side2name)+': <strong>'+escapeLive(x.side2)+'</strong></td><td>'+escapeLive(dateText(x.start))+'</td><td>'+(x.url?'<a href="'+escapeLive(x.url)+'" target="_blank" rel="noopener" style="color:#20e0d0">Open market ↗</a>':'—')+'</td></tr>').join('');
+ }
+ const failures=feeds.filter(f=>f.error);
+ if(failures.length){err.style.display='block';err.textContent=failures.map(f=>f.name+': '+f.error).join(' · ');}
+ document.getElementById('liveDisclaimer').textContent='Provider responses are displayed as received. Prices are not recommendations; any model fields require independent validation. Auto execution remains disabled.';
+ refresh.disabled=false;refresh.textContent='Refresh markets';
+}
+function escapeLive(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('refreshLive').addEventListener('click',loadLiveMarkets);
+document.getElementById('liveLeague').addEventListener('change',loadLiveMarkets);
+loadLiveMarkets();
+setInterval(loadLiveMarkets,60000);
+
+// V5.1.2 functional live views: opportunities and sport workspaces share the verified public feeds.
+let eoLiveCache=[];
+function eoEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function eoLeagueFromTitle(){const t=(document.getElementById('sportTitle')?.textContent||'NBA').toUpperCase();return ['NBA','NFL','NHL','CBB','CFB'].find(x=>t.includes(x))||'NBA';}
+function eoNormPrice(s){if(!s)return '—';let p=s.price!=null?Number(s.price):s.pct!=null?Number(s.pct)/100:null;if(p==null||!Number.isFinite(p))return s.name||'—';if(p>1&&p<=100)p/=100;return Math.round(p*1000)/10+'¢';}
+function eoDate(v){if(!v)return '—';const d=new Date(v);return isNaN(d.getTime())?'—':d.toLocaleString();}
+async function eoFetchLeague(league){
+ const qs='league='+encodeURIComponent(league.toLowerCase())+'&limit=50&marketType=moneyline';
+ const results=await Promise.allSettled([
+  fetch('/api/games?'+qs,{cache:'no-store'}).then(async r=>{let d=await r.json();if(!r.ok||d.ok===false)throw Error(d.error||'Polymarket feed failed');return d;}),
+  fetch('/api/venues?v=kalshi&'+qs,{cache:'no-store'}).then(async r=>{let d=await r.json();if(!r.ok||d.ok===false)throw Error(d.error||'Kalshi feed failed');return d;})
+ ]);
+ let rows=[],errors=[];
+ results.forEach((r,i)=>{
+  const venue=i===0?'Polymarket US':'Kalshi';
+  if(r.status==='rejected'){errors.push(venue+': '+r.reason.message);return;}
+  const d=r.value, games=Array.isArray(d.games)?d.games:Array.isArray(d.events)?d.events:[];
+  games.forEach(g=>{const sides=Array.isArray(g.sides)?g.sides:[];rows.push({
+   sport:league.toUpperCase(),title:g.eventTitle||g.title||g.name||'Untitled event',venue,
+   market:g.marketType||g.market_type||'Moneyline',
+   s1:sides[0]||{},s2:sides[1]||{},
+   start:g.startTime||g.start_time||g.startDate||null,url:g.marketUrl||g.url||g.market_url||''
+  });});
+ });
+ return {rows,errors};
+}
+function eoApplyOppFilters(){
+ const sport=document.getElementById('sportFilter')?.value||'all';
+ const grade=document.getElementById('gradeFilter')?.value||'all';
+ const market=document.getElementById('marketFilter')?.value||'all';
+ const search=(document.getElementById('oppSearch')?.value||'').toLowerCase();
+ const sort=document.getElementById('oppSort')?.value||'newest';
+ let list=eoLiveCache.filter(x=>(sport==='all'||x.sport===sport.toUpperCase())&&(market==='all'||(market==='moneyline'&&/moneyline/i.test(x.market))||(market==='spread'&&/spread/i.test(x.market))||(market==='total'&&/total/i.test(x.market))||(market==='player'&&/player|prop/i.test(x.market)))&&(grade==='all')&&(x.title+' '+x.venue).toLowerCase().includes(search));
+ if(sort==='venue')list.sort((a,b)=>a.venue.localeCompare(b.venue));
+ const body=document.getElementById('oppLiveRows');if(!body)return;
+ body.innerHTML=list.length?list.map(x=>'<tr><td>'+eoEsc(x.sport)+'</td><td><strong>'+eoEsc(x.title)+'</strong></td><td>'+eoEsc(x.market)+'</td><td>'+eoEsc(eoNormPrice(x.s1))+'</td><td>—</td><td>Not validated</td><td>—</td><td><span class="tag">UNRATED</span></td><td>Not measured</td><td>Live feed</td></tr>').join(''):'<tr><td colspan="10" class="muted">No matching live markets. Change filters or refresh.</td></tr>';
+}
+async function eoLoadOpportunityPage(){
+ const status=document.getElementById('oppFeedStatus'),body=document.getElementById('oppLiveRows');if(!body)return;
+ status.textContent='LOADING…';body.innerHTML='<tr><td colspan="10" class="muted">Loading live market feeds…</td></tr>';
+ const leagues=['nba','nfl','nhl','cbb','cfb'];
+ const batches=await Promise.all(leagues.map(l=>eoFetchLeague(l)));
+ eoLiveCache=batches.flatMap(x=>x.rows);
+ const errors=batches.flatMap(x=>x.errors);
+ status.textContent=eoLiveCache.length?'LIVE MARKETS · '+eoLiveCache.length:'NO LIVE MARKETS';
+ eoApplyOppFilters();
+ const notice=document.getElementById('oppNotice');
+ if(notice)notice.textContent=errors.length?errors.join(' · ')+' | Showing any successfully returned markets. No model grades are generated from market prices alone.':'Showing public venue markets. Grade, edge, Smart Money and model probability are intentionally not fabricated.';
+ if(typeof eoLoadScannedOpps==='function')eoLoadScannedOpps();
+}
+async function eoLoadSportPage(league){
+ const body=document.getElementById('sportLiveRows');if(!body)return;
+ body.innerHTML='<tr><td colspan="6" class="muted">Loading '+league+' markets…</td></tr>';
+ const r=await eoFetchLeague(league);
+ body.innerHTML=r.rows.length?r.rows.map(x=>'<tr><td><strong>'+eoEsc(x.title)+'</strong></td><td>'+eoEsc(x.venue)+'</td><td>'+eoEsc(x.market)+'</td><td>'+eoEsc(x.s1.name||'Side 1')+': '+eoEsc(eoNormPrice(x.s1))+'</td><td>'+eoEsc(x.s2.name||'Side 2')+': '+eoEsc(eoNormPrice(x.s2))+'</td><td>'+eoEsc(eoDate(x.start))+'</td></tr>').join(''):'<tr><td colspan="6" class="muted">No markets returned for '+league+'.'+(r.errors.length?' '+eoEsc(r.errors.join(' · ')):'')+'</td></tr>';
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+ const p=b.dataset.page;
+ if(p==='opportunities')eoLoadOpportunityPage();
+ if(['nba','nfl','nhl','cbb','cfb'].includes(p))eoLoadSportPage(p.toUpperCase());
+}));
+['sportFilter','gradeFilter','marketFilter','oppSort','oppSearch'].forEach(id=>document.getElementById(id)?.addEventListener('input',eoApplyOppFilters));
+document.getElementById('sportRefresh')?.addEventListener('click',()=>eoLoadSportPage(eoLeagueFromTitle()));
+
+// V5.1.3: connect analytics pages to existing read-only API endpoints.
+const eoMoney=v=>v==null?'—':(Number(v)*100).toFixed(1)+'%';
+const eoTime=v=>v?new Date(v).toLocaleString():'—';
+const eoJson=async url=>{const r=await fetch(url,{cache:'no-store',credentials:'same-origin'});let d={};try{d=await r.json()}catch{}if(!r.ok||d.ok===false)throw new Error(d.error||('Request failed ('+r.status+')'));return d;};
+async function eoLoadPerformance(){
+ const status=document.getElementById('perfStatus');if(!status)return;status.textContent='LOADING';
+ try{
+  const [p,h]=await Promise.all([eoJson('/api/performance'),eoJson('/api/predictions?limit=50&status=all')]);
+  const s=p.summary||{},g=p.byGrade||{};
+  document.getElementById('perfWin').textContent=s.winRate==null?'—':eoMoney(s.winRate);
+  document.getElementById('perfRoi').textContent=s.roi==null?'—':(Number(s.roi)*100).toFixed(1)+'%';
+  document.getElementById('perfClv').textContent=s.closingLineValue==null?'—':(Number(s.closingLineValue)*100).toFixed(2)+' pp';
+  const gr=(name)=>{const x=g[name]||{};return (x.wins||0)+'-'+Math.max(0,(x.settled||0)-(x.wins||0))+' ('+(x.settled?eoMoney(x.winRate):'—')+')';};
+  document.getElementById('perfElite').textContent=gr('A / ELITE');document.getElementById('perfGood').textContent=gr('B / GOOD');
+  const rows=h.predictions||[];document.getElementById('perfRows').innerHTML=rows.length?rows.map(x=>'<tr><td>'+eoEsc(eoTime(x.generatedAt))+'</td><td>'+eoEsc((x.sport||'').toUpperCase())+'</td><td>'+eoEsc(x.marketType||'—')+'</td><td>'+eoEsc(x.selection||x.subject||'—')+'</td><td>'+eoEsc(eoMoney(x.modelProbability))+'</td><td>'+ (x.outcome==null?'<span class="tag">OPEN</span>':x.outcome?'<span class="tag elite">WIN</span>':'<span class="tag warn">LOSS</span>')+'</td></tr>').join(''):'<tr><td colspan="6" class="muted">No saved prediction records yet. Publish and save a genuine prediction before results appear.</td></tr>';
+  document.getElementById('perfNote').textContent='Settled records: '+(s.settled||0)+' · Wins: '+(s.wins||0)+' · Losses: '+(s.losses||0)+' · '+(p.note||'');
+  status.textContent='DATABASE CONNECTED';status.className='tag elite';
+ }catch(e){status.textContent='DATA UNAVAILABLE';document.getElementById('perfRows').innerHTML='<tr><td colspan="6" class="muted">'+eoEsc(e.message)+' — verify DATABASE_URL and migrations 001–003.</td></tr>';document.getElementById('perfNote').textContent='No metrics are estimated.';}
+}
+async function eoLoadModelHealth(){
+ const el=document.getElementById('healthStatus');if(!el)return;
+ try{
+  const [d,h]=await Promise.all([eoJson('/api/data-health'),eoJson('/api/model-health')]);
+  const m=h.metrics||{};document.getElementById('healthStatus').textContent=h.status==='healthy'?'HEALTHY':'ATTENTION';document.getElementById('healthStatus').className=h.status==='healthy'?'tag elite':'tag warn';
+  document.getElementById('healthBrier').textContent=m.brierScore==null?'Pending sample':Number(m.brierScore).toFixed(4);
+  document.getElementById('healthBrierNote').textContent=(m.settled||0)+' settled predictions. Calibration is descriptive, not a guarantee.';
+  document.getElementById('healthDrift').textContent=m.modelDriftBrier==null?'Insufficient sample':(m.modelDriftBrier>=0?'+':'')+(m.modelDriftBrier*100).toFixed(2)+' pp';
+  document.getElementById('healthDriftNote').textContent='Recent versus prior cohort Brier-score change.';
+  const snap=d.feeds&&d.feeds.marketSnapshots;document.getElementById('healthFeed').textContent=d.database&&d.database.connected?'Database connected':'Database unavailable';
+  document.getElementById('healthFeedNote').textContent=snap&&snap.latest_snapshot?'Market snapshots: '+snap.total+' · latest '+eoTime(snap.latest_snapshot):'No durable market snapshots recorded yet.';
+  document.getElementById('healthInjuries').textContent=d.feeds&&d.feeds.injuryFeedConfigured?'Feed configured':'Not configured';
+  document.getElementById('healthInjuryNote').textContent=(d.warnings||[]).filter(x=>/injury/i.test(x)).join(' ')||'Configuration alone does not verify lineup freshness.';
+  const checks=(h.checks||[]).concat((d.warnings||[]).map(x=>({name:'Feed warning',status:'warning',detail:x})));
+  document.getElementById('healthChecks').innerHTML=checks.map(c=>'<div class="listrow"><span>'+eoEsc(c.name)+'</span><b>'+eoEsc(c.status)+' · '+eoEsc(c.detail)+'</b></div>').join('')||'No checks returned.';
+ }catch(e){el.textContent='DATA UNAVAILABLE';document.getElementById('healthChecks').textContent=e.message+' — verify DATABASE_URL and migrations.';}
+}
+async function eoLoadMarketAlerts(targetRows,statusId){
+ try{
+  const d=await eoJson('/api/market-alerts'),a=d.alerts||[],body=document.getElementById(targetRows);
+  if(!body)return;
+  body.innerHTML=a.length?a.map(x=>'<tr><td>'+eoEsc(x.provider)+'</td><td>'+eoEsc(x.marketId)+'</td><td>'+eoEsc((x.sport||'').toUpperCase())+'</td><td>'+eoEsc(eoMoney(x.priorPrice))+'</td><td>'+eoEsc(eoMoney(x.currentPrice))+'</td><td>'+((Number(x.change)>0?'+':'')+(Number(x.change)*100).toFixed(1)+' pp')+'</td>'+(targetRows==='alertRows'?'<td>'+eoEsc(x.direction)+'</td>':'<td>'+eoEsc(eoTime(x.currentAt))+'</td>')+'</tr>').join(''):'<tr><td colspan="7" class="muted">No qualifying moves found in stored market snapshots yet.</td></tr>';
+  const st=document.getElementById(statusId);if(st)st.textContent=a.length?a.length+' MOVES FOUND':'NO CURRENT ALERTS';
+  const note=document.getElementById(targetRows==='alertRows'?'alertNote':'smartNote');if(note)note.textContent=d.note||'Observed market price changes only; not proof of unusual trading.';
+  if(targetRows==='smartRows'){document.getElementById('smartActivity').textContent=a.length+' observed moves';document.getElementById('smartMoves').textContent=a.length;document.getElementById('smartLiquidity').textContent='Not supplied';document.getElementById('smartSignal').textContent='UNMEASURED';document.getElementById('smartActivityNote').textContent='Stored snapshots returned '+a.length+' material price moves.';}
+ }catch(e){
+  const body=document.getElementById(targetRows);if(body)body.innerHTML='<tr><td colspan="7" class="muted">'+eoEsc(e.message)+' — requires Neon and market snapshot migrations/data.</td></tr>';
+  const st=document.getElementById(statusId);if(st)st.textContent='DATA UNAVAILABLE';
+ }
+}
+async function eoLoadLifecycle(){
+ const st=document.getElementById('lifeStatus');if(!st)return;st.textContent='LOADING';
+ try{
+  const d=await eoJson('/api/opportunities?status=all&limit=50'),rows=d.opportunities||[];
+  document.getElementById('lifeRows').innerHTML=rows.length?rows.map(x=>'<tr><td>'+eoEsc(eoTime(x.createdAt))+'</td><td>'+eoEsc((x.sport||'').toUpperCase())+'</td><td>'+eoEsc(x.eventName||x.selection||x.subject||'—')+'</td><td>'+eoEsc(x.grade||'—')+'</td><td>—</td><td>'+eoEsc(eoMoney(x.marketPrice))+'</td><td>'+eoEsc(x.status)+'</td><td><button class="btn ghost" data-life-id="'+Number(x.id)+'">View history</button></td></tr>').join(''):'<tr><td colspan="8" class="muted">No opportunities have been published to the database yet. Live market listings are not automatically published picks.</td></tr>';
+  document.querySelectorAll('[data-life-id]').forEach(b=>b.addEventListener('click',()=>eoLoadHistory(Number(b.dataset.lifeId))));
+  st.textContent=rows.length+' TRACKED';st.className=rows.length?'tag elite':'tag';
+  document.getElementById('lifeNote').textContent='Showing '+rows.length+' stored opportunities. Original-price history is not inferred from current market prices.';
+ }catch(e){st.textContent='DATA UNAVAILABLE';document.getElementById('lifeRows').innerHTML='<tr><td colspan="8" class="muted">'+eoEsc(e.message)+' — verify Neon and migration 003.</td></tr>';}
+}
+async function eoLoadHistory(id){
+ const el=document.getElementById('lifeDetail');el.textContent='Loading history…';
+ try{const d=await eoJson('/api/opportunity-history?id='+encodeURIComponent(id)),a=d.history||[];
+ el.innerHTML=a.length?a.map(x=>'<div class="listrow"><span>'+eoEsc(x.action)+' · '+eoEsc(eoTime(x.createdAt))+'</span><b>'+eoEsc(x.previousGrade||'—')+' → '+eoEsc(x.newGrade||'—')+' · '+eoEsc(x.previousStatus||'—')+' → '+eoEsc(x.newStatus||'—')+' · '+eoEsc(x.previousPrice==null?'—':eoMoney(x.previousPrice))+' → '+eoEsc(x.newPrice==null?'—':eoMoney(x.newPrice))+'</b></div>').join(''):'No history events recorded for this opportunity.';
+ }catch(e){el.textContent=e.message;}
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+ const p=b.dataset.page;
+ if(p==='smart')eoLoadMarketAlerts('smartRows','smartStatus');
+ if(p==='performance')eoLoadPerformance();
+ if(p==='health')eoLoadModelHealth();
+ if(p==='system')eoRunSystemCheck();
+ if(p==='lifecycle')eoLoadLifecycle();
+ if(p==='alerts')eoLoadMarketAlerts('alertRows','alertStatus');
+ if(p==='execution'){eoLoadExecution();eoCheckPaperSettlements().then(eoLoadPaperTrades);}
+}));
+
+
+
+function eoUsd(v){return v==null?'—':'$'+Number(v).toFixed(2);}
+async function eoLoadPaperTrades(){
+ const body=document.getElementById('paperRows');if(!body)return;
+ try{
+  const d=await eoJson('/api/paper-trades?limit=50&status=all'),s=d.summary||{};
+  document.getElementById('paperOpen').textContent=s.open??0;document.getElementById('paperSettled').textContent=s.settled??0;
+  document.getElementById('paperOpenStake').textContent=eoUsd(s.openStakeUsd);document.getElementById('paperPnl').textContent=eoUsd(s.realizedPnlUsd);
+  body.innerHTML=(d.trades||[]).length?(d.trades||[]).map(x=>'<tr><td>'+eoEsc(eoTime(x.createdAt))+'</td><td>'+eoEsc((x.sport||'').toUpperCase())+'</td><td>'+eoEsc(x.eventLabel)+' · '+eoEsc(x.selection)+'</td><td>'+eoUsd(x.stakeUsd)+'</td><td>'+Number(x.decimalOdds).toFixed(2)+'</td><td>'+(Number(x.modelProbability)*100).toFixed(1)+'%</td><td>'+(Number(x.edgePp)>0?'+':'')+Number(x.edgePp).toFixed(2)+' pp</td><td>'+(x.status==='open'?'<span class="tag">OPEN</span>':'<span class="tag elite">'+eoEsc(x.outcome||'SETTLED').toUpperCase()+'</span>')+'</td><td>'+(x.pnlUsd==null?'—':eoUsd(x.pnlUsd))+'</td><td>'+(x.status==='open'?'<button class="btn small" data-paper-settle="win" data-paper-id="'+Number(x.id)+'">Win</button> <button class="btn small" data-paper-settle="loss" data-paper-id="'+Number(x.id)+'">Loss</button> <button class="btn small ghost" data-paper-settle="push" data-paper-id="'+Number(x.id)+'">Push</button>':'<button class="btn small ghost" data-paper-correct="1" data-paper-id="'+Number(x.id)+'">Correct</button>')+'</td></tr>').join(''):'<tr><td colspan="10" class="muted">No paper trades yet. Add a test ticket above.</td></tr>';
+  document.querySelectorAll('[data-paper-settle]').forEach(b=>b.addEventListener('click',()=>eoSettlePaperTrade(Number(b.dataset.paperId),b.dataset.paperSettle)));
+  document.querySelectorAll('[data-paper-correct]').forEach(b=>b.addEventListener('click',()=>eoCorrectPaperTrade(Number(b.dataset.paperId))));
+ }catch(e){body.innerHTML='<tr><td colspan="10" class="muted">'+eoEsc(e.message)+' — apply migration 007 and confirm your admin session.</td></tr>';document.getElementById('paperMessage').textContent=e.message;}
+}
+async function eoSettlePaperTrade(id,outcome){
+ if(!confirm('Record this simulated result as '+outcome.toUpperCase()+'? Use a verified final result.'))return;
+ const msg=document.getElementById('paperMessage');msg.textContent='Settling paper trade…';
+ try{const r=await fetch('/api/paper-trades',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'settle',id,outcome})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Settlement failed');msg.textContent='Paper trade settled: '+outcome.toUpperCase()+', P&L '+eoUsd(d.trade.pnlUsd)+'.';await eoLoadPaperTrades();}
+ catch(e){msg.textContent=e.message;}
+}
+async function eoCorrectPaperTrade(id){const outcome=prompt('Enter corrected result: win, loss, or push');if(!['win','loss','push'].includes(String(outcome||'').toLowerCase()))return;const reason=prompt('Explain why this result needs correction (required for audit)');if(!reason||reason.trim().length<8){alert('A correction reason of at least 8 characters is required.');return;}const msg=document.getElementById('paperMessage');msg.textContent='Recording audited correction…';try{const r=await fetch('/api/paper-trades',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'correct',id,outcome:String(outcome).toLowerCase(),reason})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Correction failed');msg.textContent='Correction saved in the audit trail.';await eoLoadPaperTrades();}catch(e){msg.textContent=e.message;}}
+async function eoCheckPaperSettlements(){const msg=document.getElementById('paperMessage');msg.textContent='Checking verified final scores…';try{const r=await fetch('/api/settle-paper-trades',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:'{}'});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Settlement check failed');msg.textContent=`Verified score check: ${d.settled} settled; ${d.stillOpen} remain open; ${d.skipped} skipped. ${d.note}`;await eoLoadPaperTrades();}catch(e){msg.textContent=e.message;}}
+document.getElementById('paperAutoSettle')?.addEventListener('click',eoCheckPaperSettlements);
+setInterval(()=>{if(document.getElementById('page-execution')?.classList.contains('active'))eoCheckPaperSettlements().then(eoLoadPaperTrades);},15*60*1000);
+
+document.getElementById('paperCreate')?.addEventListener('click',async()=>{
+ const btn=document.getElementById('paperCreate'),msg=document.getElementById('paperMessage');btn.disabled=true;msg.textContent='Recording simulation…';
+ try{
+  const body={sport:document.getElementById('paperSport').value,eventLabel:document.getElementById('paperEvent').value.trim(),marketType:document.getElementById('paperMarket').value,selection:document.getElementById('paperSelection').value.trim(),venue:document.getElementById('paperVenue').value,modelProbability:Number(document.getElementById('paperModelProb').value),decimalOdds:Number(document.getElementById('paperOdds').value),stakeUsd:Number(document.getElementById('paperStake').value),dataQuality:'unverified',grade:'REVIEW',source:'operator-entered paper test',eventStartAt:document.getElementById('paperEventStart').value?new Date(document.getElementById('paperEventStart').value).toISOString():null};
+  const r=await fetch('/api/paper-trades',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Could not record paper trade');
+  msg.textContent='Recorded simulation. Edge '+d.calculation.edgePp+' pp · EV '+d.calculation.expectedValuePct+'% · potential payout '+eoUsd(d.calculation.potentialPayoutUsd)+'.';
+  document.getElementById('paperEvent').value='';document.getElementById('paperSelection').value='';document.getElementById('paperEventStart').value='';await eoLoadPaperTrades();
+ }catch(e){msg.textContent=e.message;}finally{btn.disabled=false;}
+});
+document.getElementById('paperRefresh')?.addEventListener('click',eoLoadPaperTrades);
+
+async function eoLoadExecution(){
+ const msg=document.getElementById('execMessage');if(!msg)return;
+ try{const d=await eoJson('/api/execution-config');const c=await eoJson('/api/connections');const s=d.settings||{};const byVenue=Object.fromEntries((c.connections||[]).map(x=>[x.venue,x]));
+  const pm=byVenue.polymarket_us||{};const kal=byVenue.kalshi||{};
+  document.getElementById('execPoly').textContent=pm.connected?'Connected':pm.saved?'Credentials saved':'Not connected';document.getElementById('execPoly').className=pm.connected?'tag elite':pm.saved?'tag warn':'tag';
+  document.getElementById('execKalshi').textContent=kal.connected?'Connected':kal.saved?'Credentials saved':'Not connected';document.getElementById('execKalshi').className=kal.connected?'tag elite':kal.saved?'tag warn':'tag';
+  const vals={execOrder:s.maxOrderUsd??10,execDaily:s.dailyLimitUsd??25,execOpen:s.maxOpenPositions??2,execEdge:s.minEdgePp??2};
+  Object.entries(vals).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
+  document.getElementById('execOrderVal').textContent='$'+vals.execOrder;document.getElementById('execDailyVal').textContent='$'+vals.execDaily;document.getElementById('execOpenVal').textContent=vals.execOpen;document.getElementById('execEdgeVal').textContent=vals.execEdge+' pp';
+  msg.textContent='Per-account settings loaded. Live and automatic execution are locked.';
+ }catch(e){msg.textContent=e.message+' — sign in and apply migrations 004–006.';}
+}
+async function eoConnectionAction(venue,action){
+ const prefix=venue==='polymarket_us'?'Poly':'Kalshi',msg=document.getElementById('conn'+prefix+'Message');
+ msg.textContent=action==='save'?'Encrypting and saving…':action==='test'?'Signing a read-only authentication check…':'Disconnecting…';
+ try{
+  const body={venue};
+  if(action==='test') body.action='test';
+  if(action==='save'){
+   body.apiKey=document.getElementById('conn'+prefix+'Key').value.trim();
+   body.apiSecret=document.getElementById('conn'+prefix+'Secret').value;
+   if(!body.apiKey||!body.apiSecret)throw new Error('Enter both credential fields.');
+  }
+  const r=await fetch('/api/connections',{method:action==='remove'?'DELETE':'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Connection request failed.');
+  if(action==='save'){document.getElementById('conn'+prefix+'Key').value='';document.getElementById('conn'+prefix+'Secret').value='';msg.textContent='Credentials encrypted and saved. They cannot be viewed again.';}
+  else if(action==='test'){msg.textContent=d.connected?'Polymarket authentication verified. Read-only check passed; live trading remains disabled.':'Authentication not verified.';}
+  else msg.textContent='Account disconnected.';
+  await eoLoadExecution();
+ }catch(e){msg.textContent=e.message;}
+}
+document.getElementById('connPolySave')?.addEventListener('click',()=>eoConnectionAction('polymarket_us','save'));
+document.getElementById('connPolyTest')?.addEventListener('click',()=>eoConnectionAction('polymarket_us','test'));
+document.getElementById('connKalshiSave')?.addEventListener('click',()=>eoConnectionAction('kalshi','save'));
+document.getElementById('connPolyRemove')?.addEventListener('click',()=>eoConnectionAction('polymarket_us','remove'));
+document.getElementById('connKalshiRemove')?.addEventListener('click',()=>eoConnectionAction('kalshi','remove'));
+document.getElementById('execSave')?.addEventListener('click',async()=>{
+ const btn=document.getElementById('execSave'),msg=document.getElementById('execMessage');btn.disabled=true;msg.textContent='Saving…';
+ try{const r=await fetch('/api/execution-config',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({maxOrderUsd:Number(document.getElementById('execOrder').value),dailyLimitUsd:Number(document.getElementById('execDaily').value),maxOpenPositions:Number(document.getElementById('execOpen').value),minEdgePp:Number(document.getElementById('execEdge').value)})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Could not save');msg.textContent=d.message;await eoLoadExecution();}catch(e){msg.textContent=e.message;}finally{btn.disabled=false;}
+});
+
+</script>
+<script>
+(function(){
+ const gate=document.getElementById('eoAdminGate');
+ const form=document.getElementById('eoAdminLoginForm');
+ const keyInput=document.getElementById('eoAdminKey');
+ const error=document.getElementById('eoAdminLoginError');
+ const button=document.getElementById('eoAdminLoginButton');
+ const userBox=document.getElementById('eoAuthUser');
+ const userLabel=document.getElementById('eoAuthLabel');
+ async function requestAuth(method,body){
+  const options={method,credentials:'same-origin',headers:{'Accept':'application/json'}};
+  if(body){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
+  const response=await fetch('/api/auth',options);let data={};try{data=await response.json()}catch(_){}
+  if(!response.ok||!data.ok)throw new Error(data.error||'Authentication request failed.');return data;
+ }
+ function showAuthenticated(user){
+  gate.style.display='none';document.getElementById('eoAppRoot').style.visibility='visible';
+  if(userBox){userBox.style.display='flex';userLabel.textContent=(user&&user.role==='admin'?'Administrator':'Signed in');}
+ }
+ function showLogin(){gate.style.display='flex';document.getElementById('eoAppRoot').style.visibility='hidden';setTimeout(()=>keyInput&&keyInput.focus(),50);}
+ async function check(){try{const d=await requestAuth('GET');if(d.user){showAuthenticated(d.user)}else showLogin()}catch(_){showLogin()}}
+ form.addEventListener('submit',async function(e){e.preventDefault();error.textContent='';button.disabled=true;button.textContent='Signing in…';
+  try{const d=await requestAuth('POST',{action:'admin-login',adminKey:keyInput.value});keyInput.value='';showAuthenticated(d.user)}
+  catch(err){error.textContent=err.message;keyInput.focus()}
+  finally{button.disabled=false;button.textContent='Sign in securely'}
+ });
+ document.getElementById('eoAdminLogout')?.addEventListener('click',async function(){try{await requestAuth('POST',{action:'logout'});}catch(_){}userBox.style.display='none';showLogin()});
+ check();
+})();
+</script>
+
+<script>
+async function eoRunSystemCheck(){
+ const btn=document.getElementById('runSystemCheck'),status=document.getElementById('systemCheckStatus');if(!status)return;
+ if(btn){btn.disabled=true;btn.textContent='CHECKING…';}status.textContent='RUNNING';status.className='tag warn';
+ document.getElementById('systemCheckRows').textContent='Running read-only checks…';document.getElementById('systemModelRows').textContent='Testing model calculation paths…';
+ try{const d=await eoJson('/api/system-check');const sum=d.summary||{};
+ document.getElementById('systemPassed').textContent=sum.passed??0;document.getElementById('systemFailed').textContent=sum.failed??0;document.getElementById('systemWarnings').textContent=sum.warnings??0;document.getElementById('systemNotTested').textContent=sum.notTested??0;document.getElementById('systemCheckedAt').textContent=eoTime(d.checkedAt);document.getElementById('systemDuration').textContent=(d.durationMs??'—')+' ms · Build '+(d.version||'unknown');
+ status.textContent=d.status||'ATTENTION';status.className=d.status==='PASS'?'tag elite':d.status==='FAIL'?'tag danger':'tag warn';
+ const row=c=>'<div class="listrow"><span>'+eoEsc(c.name)+'</span><b>'+eoEsc(c.status)+' · '+eoEsc(c.detail)+'</b></div>';
+ document.getElementById('systemCheckRows').innerHTML=(d.checks||[]).filter(c=>!String(c.name).includes('model self-test')).map(row).join('')||'No system checks returned.';
+ document.getElementById('systemModelRows').innerHTML=(d.checks||[]).filter(c=>String(c.name).includes('model self-test')).map(c=>row({...c,detail:c.detail+(c.model?' · '+c.model:'')})).join('')||'No model tests returned.';
+ document.getElementById('systemCheckNotes').textContent=(d.notes||[]).join(' ');
+ }catch(e){status.textContent='ERROR';status.className='tag danger';document.getElementById('systemCheckRows').textContent=e.message;document.getElementById('systemModelRows').textContent='Model tests could not run because the system-check endpoint failed.';}
+ finally{if(btn){btn.disabled=false;btn.textContent='RUN FULL SYSTEM CHECK';}}
+}
+document.getElementById('runSystemCheck')?.addEventListener('click',eoRunSystemCheck);
+
+async function eoLoadScanSettings(){
+ const msg=document.getElementById('scanStatus');try{const r=await fetch('/api/scan-settings',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Settings unavailable');const x=d.settings||{};document.getElementById('scanMode').value=x.mode||'manual';document.getElementById('scanInterval').value=String(x.intervalMinutes||30);document.getElementById('scanEnabled').checked=!!x.enabled;document.getElementById('scanModeStatus').textContent=(x.mode||'manual').toUpperCase()+' · '+(x.enabled?'ON':'OFF');document.getElementById('scanNotice').textContent=d.note||'Manual scanning is ready.';}catch(e){if(msg)msg.textContent=e.message;}}
+async function eoSaveScanSettings(){
+ const mode=document.getElementById('scanMode').value,intervalMinutes=Number(document.getElementById('scanInterval').value),enabled=document.getElementById('scanEnabled').checked;
+ const msg=document.getElementById('scanStatus');msg.textContent='Saving scan preference…';try{const r=await fetch('/api/scan-settings',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({mode,intervalMinutes,enabled})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save settings');document.getElementById('scanModeStatus').textContent=mode.toUpperCase()+' · '+(enabled?'ON':'OFF');document.getElementById('scanNotice').textContent=d.note;msg.textContent=d.schedulerReady?'Settings saved.':'Preference saved; background scheduler is not active.';}catch(e){msg.textContent=e.message;}}
+async function eoRunManualScan(){
+ const btn=document.getElementById('scanNow'),msg=document.getElementById('scanStatus');btn.disabled=true;btn.textContent='Scanning five sports…';msg.textContent='Retrieving upcoming sportsbook events and provider data. This may take a minute.';
+ try{const r=await fetch('/api/opportunity-scan',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({sports:['nba','nfl','nhl','cbb','cfb']})});const d=await r.json();if(!r.ok||!d.ok){const p=d.partial||{};const detail=d.detail||d.error||'Scan failed';msg.textContent='Scan incomplete: '+detail+(p.eventsChecked!=null?` · ${p.eventsChecked} events checked · ${p.opportunitiesSaved||0} saved before failure.`:'');document.getElementById('scanNotice').textContent=(p.warnings||[]).join(' · ')||'Some results may have been saved before the scan stopped. Review the rows below.';await eoLoadScannedOpps();return;}msg.textContent=`Scan complete: ${d.eventsChecked} events checked; ${d.opportunitiesSaved} opportunities saved · Build V5.16.2.`;
+ const diag=(d.modelDiagnostics||[]).slice(0,8).map(x=>`${x.sport.toUpperCase()} ${x.event}: ${x.reason}`).join(' | ');
+ const cov=d.modelCoverage||{};
+ document.getElementById('scanNotice').textContent=d.note+` Sports scanned: ${(d.sportsScanned||[]).map(v=>v.toUpperCase()).join(', ')||'none'}. Model coverage — provider-backed: ${cov.providerBacked||0}, ESPN form-backed: ${cov.espnFormBacked||0}, market-only REVIEW: ${cov.marketOnlyReview||0}.`+(diag?' Diagnostics: '+diag:'')+(d.warnings&&d.warnings.length?' Warnings: '+d.warnings.join(' · '):'');await eoLoadScannedOpps();}catch(e){msg.textContent='Scan request failed: '+e.message;await eoLoadScannedOpps();}finally{btn.disabled=false;btn.textContent='Scan all five sports now';}}
+let eoScannedOpportunityCache=[];
+async function eoLoadScannedOpps(){
+ const body=document.getElementById('scannedOppRows');if(!body)return;body.innerHTML='<tr><td colspan="10" class="muted">Loading saved scan results…</td></tr>';
+ try{
+  const r=await fetch('/api/opportunities?status=all&limit=100',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Could not load opportunities');
+  const rows=d.opportunities||[];eoScannedOpportunityCache=rows;
+  const groups=new Map();
+  rows.filter(x=>(x.marketType||'moneyline').toLowerCase()==='moneyline').forEach(x=>{const k=[x.sport,x.eventId||x.eventName||x.subject].join('|');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});
+  const games=Array.from(groups.values()).map(g=>{const withModel=g.filter(x=>Number.isFinite(Number(x.modelProbability))&&x.modelProbability!==null);const pick=withModel.length?withModel.reduce((a,b)=>Number(a.modelProbability)>=Number(b.modelProbability)?a:b):g.reduce((a,b)=>Number(a.marketProbability||0)>=Number(b.marketProbability||0)?a:b);return {pick, sides:g, hasModel:withModel.length>0};});
+  const pct=v=>v==null?'—':(Number(v)*100).toFixed(1)+'%';
+  body.innerHTML=games.length?games.map(({pick,sides,hasModel})=>{const ex=pick.explanation||{},market=ex.market||{},edge=pick.edgePp==null?null:Number(pick.edgePp);const edgeText=edge==null?'—':(edge>0?'+':'')+edge.toFixed(2)+' pp';const edgeClass=edge==null?'neutral':edge>0?'positive':edge<0?'negative':'neutral';const grade=(pick.grade||'REVIEW').toUpperCase();const gradeClass=grade.includes('NO BET')?'eo-grade-nobet':'eo-grade-review';const pickText=hasModel?(ex.selectedTeam||pick.selection||'Model side'):'No model pick · market favorite: '+(ex.selectedTeam||pick.selection||'side unavailable');return '<tr class="scanned-op-row" data-opportunity-id="'+Number(pick.id)+'" tabindex="0" role="button" aria-label="Open details for '+eoEsc(pick.eventName||pick.subject||'opportunity')+'"><td><strong class="sport">'+eoEsc((pick.sport||'').toUpperCase())+'</strong></td><td><strong>'+eoEsc(pick.eventName||pick.subject||'—')+'</strong><div class="mini">One matchup · '+sides.length+' sides evaluated · Tap for details</div></td><td><strong>'+eoEsc(pickText)+'</strong><div class="mini">'+(hasModel?'Model-favored side · research only':'Market favorite only · no model winner available')+'</div></td><td>'+eoEsc(pick.marketType||'moneyline')+'</td><td><span class="eo-value">'+pct(pick.modelProbability)+'</span></td><td><span class="eo-value">'+pct(pick.marketProbability)+'</span></td><td><span class="eo-value '+edgeClass+'">'+edgeText+'</span></td><td><span class="'+gradeClass+'">'+eoEsc(grade)+'</span></td><td>'+eoEsc(ex.statisticsFetchedAt?new Date(ex.statisticsFetchedAt).toLocaleString():'Unavailable')+'</td><td>'+eoEsc(ex.oddsFetchedAt?new Date(ex.oddsFetchedAt).toLocaleString():'Unavailable')+'</td></tr>';}).join(''):'<tr><td colspan="10" class="muted">No saved moneyline opportunities yet. Run a manual scan.</td></tr>';
+ }catch(e){body.innerHTML='<tr><td colspan="10" class="muted">'+eoEsc(e.message)+'</td></tr>';}
+}
+document.getElementById('scanNow')?.addEventListener('click',eoRunManualScan);
+document.getElementById('scanMode')?.addEventListener('change',eoSaveScanSettings);document.getElementById('scanInterval')?.addEventListener('change',eoSaveScanSettings);document.getElementById('scanEnabled')?.addEventListener('change',eoSaveScanSettings);document.getElementById('reloadScannedOpps')?.addEventListener('click',eoLoadScannedOpps);
+
+function eoHumanLabel(key){return String(key).replace(/([A-Z])/g,' $1').replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase());}
+function eoHumanValue(value){if(value===null||value===undefined||value==='')return 'Not available';if(typeof value==='boolean')return value?'Yes':'No';if(typeof value==='number')return Number.isFinite(value)?String(value):'Not available';if(typeof value==='string'){const d=Date.parse(value);if(/^\d{4}-\d\d-\d\dT/.test(value)&&Number.isFinite(d))return new Date(d).toLocaleString();return value;}if(Array.isArray(value))return value.length?value.map(eoHumanValue).join(', '):'None recorded';if(typeof value==='object')return Object.entries(value).map(([k,v])=>eoHumanLabel(k)+': '+eoHumanValue(v)).join(' · ');return String(value);}
+function eoInfoCards(data,emptyText){const entries=Object.entries(data||{}).filter(([,v])=>v!==undefined&&v!==null&&v!=='');if(!entries.length)return '<p class="eo-op-empty">'+eoEsc(emptyText||'No verified details were provided for this opportunity.')+'</p>';return '<div class="eo-op-info-grid">'+entries.map(([k,v])=>'<div class="eo-op-info"><small>'+eoEsc(eoHumanLabel(k))+'</small><strong>'+eoEsc(eoHumanValue(v))+'</strong></div>').join('')+'</div>';}
+function eoOpenOpportunity(id){const x=eoScannedOpportunityCache.find(v=>Number(v.id)===Number(id));if(!x)return;const ex=x.explanation||{},md=ex.modelData||{},market=ex.market||{};const pct=v=>v==null?'—':(Number(v)*100).toFixed(2)+'%';const stat=(label,value,kind='')=>'<div class="eo-op-stat '+kind+'"><small>'+eoEsc(label)+'</small><strong>'+eoEsc(value)+'</strong></div>';const edgeValue=x.edgePp==null?null:Number(x.edgePp);const edgeKind=edgeValue==null?'':edgeValue>0?'edge-positive':edgeValue<0?'edge-negative':'';const modelSource=x.source||ex.source||md.source||'Not identified';const modelTime=ex.statisticsFetchedAt||md.fetchedAt||md.statisticsFetchedAt||null;const oddsTime=ex.oddsFetchedAt||market.oddsFetchedAt||null;const marketPrice=market.selectedAmericanPrice??x.marketPrice??null;const marketProbability=market.noVigSelectedProbability??x.marketProbability??null;document.getElementById('eoOpportunityTitle').textContent=x.eventName||x.subject||'Opportunity';document.getElementById('eoOpportunitySubtitle').textContent=(x.sport||'').toUpperCase()+' · '+(x.marketType||'moneyline')+' · '+(x.selection||'Selection not identified');document.getElementById('eoOpportunityStats').innerHTML=stat('Grade',x.grade||'REVIEW','grade')+stat('Model probability',pct(x.modelProbability),'prob')+stat('No-vig market',pct(marketProbability),'prob')+stat('Edge',x.edgePp==null?'Not calculated':Number(x.edgePp).toFixed(2)+' pp',edgeKind)+stat('Market price',marketPrice==null?'—':marketPrice)+stat('Data quality',x.dataQuality||'Unverified');document.getElementById('eoOpportunityReason').textContent=ex.reason||'The system does not have enough verified model data to evaluate this matchup. This is research-only and is not a betting recommendation.';document.getElementById('eoOpportunityModel').innerHTML=eoInfoCards({'Model':ex.modelName||md.model||'No model matched','Data source':modelSource,'Statistics last updated':modelTime,'Available model inputs':Object.keys(md).length?Object.keys(md).map(eoHumanLabel).join(', '):'No provider-backed model inputs available'},'No provider-backed model data is available for this event. The model probability and edge are intentionally left blank.');document.getElementById('eoOpportunityMarket').innerHTML=eoInfoCards({'Sportsbook data provider':market.provider||'The Odds API','Market type':market.market||x.marketType||'Not identified','Selected market price':marketPrice,'No-vig probability':marketProbability==null?null:pct(marketProbability),'Bookmakers compared':market.bookmakerCount??null,'Latest bookmaker update':market.latestBookUpdate||null,'Odds last fetched':oddsTime},'No sportsbook market data is available.');const explanation={'Why it is marked REVIEW':ex.reason||'Insufficient verified model data.','Selected team or side':ex.selectedTeam||x.selection||null,'Sample size':ex.sampleSize??x.sampleSize??null,'Scheduled start':ex.commenceTime||x.commenceTime||null,'Data source':modelSource,'Statistics updated':modelTime,'Odds updated':oddsTime,'Validation status':ex.modelValidated===true?'Independently validated':'Not independently validated','Paper/research status':'Research only — no live bet placed'};if(ex.modelDiagnostics){explanation['NBA / provider diagnostic details']=ex.modelDiagnostics;}
+if(md.home){explanation['ESPN home team ID']=md.home.teamId||null;explanation['ESPN home recent-form sample']=md.home.last10?.n??null;}
+if(md.away){explanation['ESPN away team ID']=md.away.teamId||null;explanation['ESPN away recent-form sample']=md.away.last10?.n??null;}
+explanation['Running build']='V5.16.2';
+document.getElementById('eoOpportunityRaw').innerHTML=eoInfoCards(explanation,'No additional explanation was recorded.');document.getElementById('eoOpportunityModal').classList.add('open');document.body.classList.add('eo-modal-open');}
+function eoCloseOpportunity(){const modal=document.getElementById('eoOpportunityModal');if(modal){modal.classList.remove('open');document.body.classList.remove('eo-modal-open');}}
+document.getElementById('scannedOppRows')?.addEventListener('click',e=>{const tr=e.target.closest('tr[data-opportunity-id]');if(tr)eoOpenOpportunity(tr.dataset.opportunityId);});
+document.getElementById('scannedOppRows')?.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-opportunity-id]')){e.preventDefault();eoOpenOpportunity(e.target.dataset.opportunityId);}});
+// Delegated handlers are intentional: the modal markup is below this script, so direct binding here runs too early.
+document.addEventListener('click',e=>{const close=e.target&&e.target.closest?e.target.closest('#eoOpportunityClose'):null;if(close){e.preventDefault();e.stopPropagation();eoCloseOpportunity();return;}if(e.target&&e.target.id==='eoOpportunityModal')eoCloseOpportunity();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')eoCloseOpportunity();});
+
+eoLoadScanSettings();
+</script>
+
+<div class="eo-op-modal" id="eoOpportunityModal" role="dialog" aria-modal="true" aria-labelledby="eoOpportunityTitle">
+ <section class="eo-op-panel"><button type="button" class="btn ghost small eo-op-close" id="eoOpportunityClose">Close ✕</button>
+ <div class="eyebrow">Opportunity details · paper/research only</div><h2 id="eoOpportunityTitle">Opportunity</h2><div class="mini" id="eoOpportunitySubtitle"></div>
+ <div class="eo-op-grid" id="eoOpportunityStats"></div><h3>Why this is graded REVIEW</h3><p id="eoOpportunityReason" class="mini"></p>
+ <h3>Model and source information</h3><div id="eoOpportunityModel"></div><h3>Market and data freshness</h3><div id="eoOpportunityMarket"></div><h3>Explanation and checks</h3><div id="eoOpportunityRaw"></div>
+ </section></div>
+
+</body></html>
