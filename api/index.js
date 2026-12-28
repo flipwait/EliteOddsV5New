@@ -14,6 +14,7 @@ const handlers = {
   'database-health': require('../api-handlers/database-health'),
   'games': require('../api-handlers/games'),
   'health': require('../api-handlers/health'),
+  'system-check': require('../api-handlers/system-check'),
   'engine': require('../api-handlers/engine'),
   'edge': require('../api-handlers/edge'),
   'execution-config': require('../api-handlers/execution-config'),
