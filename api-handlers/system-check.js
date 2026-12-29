@@ -2,7 +2,7 @@
 const { health: dbHealth, query } = require('../lib/db');
 const models = require('../lib/sportModels');
 const { predictProp } = require('../lib/modelEngine');
-const VERSION = '5.19.1';
+const VERSION = '5.20.0';
 function result(name,status,detail,extra={}) { return {name,status,detail,...extra}; }
 function validProbabilityPair(x) {
   const h=Number(x&&x.homeWinProbability),a=Number(x&&x.awayWinProbability);

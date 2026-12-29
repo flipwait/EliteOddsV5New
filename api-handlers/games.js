@@ -1318,6 +1318,9 @@ const flattenTypes = ['map_1','map_2','map_3','map_total','map_winner','inning_1
               return null;
             })(),
             formNudgePp: sc ? sc.formNudgePp : null,
+            formBlendWeight: sc ? sc.formBlendWeight : null,
+            marketBlendWeight: sc ? sc.marketBlendWeight : null,
+            modelBreakdown: sc ? sc.modelBreakdown : null,
             formWinProb: sc ? sc.formWinProb : null,
             formAwayWinProb: sc ? sc.formAwayWinProb : null,
             breakdown: sc ? sc.breakdown : null,
