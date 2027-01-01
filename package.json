@@ -1,7 +1,7 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.19.1",
+  "version": "5.21.0",
   "description": "Unified all-market opportunity discovery, venue links and in-page diagnostics",
   "dependencies": {
     "pg": "^8.16.3"
@@ -13,7 +13,7 @@
     "test:engine-college": "node scripts/test-engine-college.js",
     "test:market-match": "node scripts/test-market-match.js",
     "test:connections": "node scripts/test-connections.js",
-    "test": "npm run check && npm run test:edge && npm run test:snapshots && npm run test:engine-college && npm run test:market-match && npm run test:connections && npm run test:paper-trades && npm run test:engine-five-sport && npm run test:opportunity-scan && npm run test:espn-models && npm run test:release-diagnostics && npm run test:system-check && npm run test:build-version && npm run test:historical-lab && npm run test:opportunity-center && npm run test:api-router",
+    "test": "npm run check && npm run test:edge && npm run test:snapshots && npm run test:engine-college && npm run test:market-match && npm run test:connections && npm run test:paper-trades && npm run test:engine-five-sport && npm run test:opportunity-scan && npm run test:espn-models && npm run test:release-diagnostics && npm run test:system-check && npm run test:build-version && npm run test:historical-lab && npm run test:opportunity-center && npm run test:api-router && npm run test:model-breakdown && npm run test:market-detail-ui && npm run test:market-discovery",
     "test:paper-trades": "node scripts/test-paper-trades.js",
     "test:engine-five-sport": "node scripts/test-engine-five-sport.js",
     "test:opportunity-scan": "node scripts/test-opportunity-scan.js",
@@ -24,7 +24,10 @@
     "test:historical-lab": "node scripts/test-historical-lab.js",
     "test:opportunity-center": "node scripts/test-opportunity-center.js",
     "check:vercel-api-layout": "node scripts/check-vercel-api-layout.js",
-    "test:api-router": "node scripts/test-api-router.js"
+    "test:api-router": "node scripts/test-api-router.js",
+    "test:model-breakdown": "node scripts/test-model-breakdown.js",
+    "test:market-detail-ui": "node scripts/test-market-detail-ui.js",
+    "test:market-discovery": "node scripts/test-market-discovery.js"
   },
   "engines": {
     "node": ">=20"
