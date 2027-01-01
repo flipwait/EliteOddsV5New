@@ -28,13 +28,30 @@ async function oddsEvents(sport,key){
  if(!r.ok){const e=new Error(`The Odds API ${sport.toUpperCase()} returned HTTP ${r.status}`);e.status=r.status;throw e;}
  const d=await r.json();return Array.isArray(d)?d:[];
 }
-function availableMarketKeys(data){
+function availableMarketKeys(payload){
  const keys=new Set();
- for(const book of (data&&Array.isArray(data.bookmakers)?data.bookmakers:[])){
-  for(const market of (Array.isArray(book.markets)?book.markets:[])) if(market&&market.key) keys.add(String(market.key));
+ // The Odds API event-markets endpoint wraps its event list in `data` alongside
+ // snapshot metadata. Accept both the wrapped response and the direct event
+ // object used by event-odds responses so discovery works across both shapes.
+ const queue=[payload];
+ const seen=new Set();
+ while(queue.length){
+  const node=queue.shift();
+  if(!node||typeof node!=='object'||seen.has(node))continue;
+  seen.add(node);
+  if(Array.isArray(node)){
+   for(const item of node)queue.push(item);
+   continue;
+  }
+  for(const book of (Array.isArray(node.bookmakers)?node.bookmakers:[])){
+   for(const market of (Array.isArray(book.markets)?book.markets:[]))
+    if(market&&market.key)keys.add(String(market.key));
+  }
+  // Some provider responses expose a flattened markets array.
+  for(const market of (Array.isArray(node.markets)?node.markets:[]))
+   if(market&&market.key)keys.add(String(market.key));
+  if(node.data!=null)queue.push(node.data);
  }
- // Some provider responses expose a flattened markets array.
- for(const market of (data&&Array.isArray(data.markets)?data.markets:[])) if(market&&market.key) keys.add(String(market.key));
  return [...keys];
 }
 async function eventMarketAvailability(sport,eventId,key){
