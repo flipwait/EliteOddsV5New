@@ -1,7 +1,7 @@
 {
   "name": "eliteodds",
   "private": true,
-  "version": "5.21.2",
+  "version": "5.21.3",
   "description": "Unified all-market opportunity discovery, venue links and in-page diagnostics",
   "dependencies": {
     "pg": "^8.16.3"

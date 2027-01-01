@@ -588,6 +588,32 @@ function sidesFromMarket(m, evTitle, type, matchup) {
     };
   }
 
+  // Player props are binary player outcomes, never team-vs-team outcomes.
+  // Keep the labels tied to the parsed player + exact threshold; if parsing
+  // failed, expose neutral YES/NO labels rather than inventing team names.
+  if (/^(player_|pitcher_|player_prop$|prop$)/i.test(String(type || ''))) {
+    const pp = m.playerProp || {};
+    const player = String(pp.playerName || m.propPlayer || '').trim();
+    const line = pp.line != null ? Number(pp.line) : (m.line != null ? Number(m.line) : null);
+    const statByType = {
+      player_pts:'points', player_reb:'rebounds', player_ast:'assists', player_pra:'points + rebounds + assists',
+      player_threes:'made threes', player_blocks:'blocks', player_steals:'steals', player_goals:'goals',
+      player_shots:'shots on goal', player_saves:'saves', player_pass_yds:'passing yards',
+      player_rush_yds:'rushing yards', player_rec_yds:'receiving yards', player_receptions:'receptions',
+      player_atd:'touchdown', player_k:'strikeouts', player_hr:'home runs', player_hits:'hits',
+      pitcher_outs:'pitcher outs', pitcher_er:'earned runs', pitcher_ha:'hits allowed', pitcher_bb:'walks allowed'
+    };
+    const stat = statByType[type] || 'stat';
+    if (!player || line == null || !Number.isFinite(line)) {
+      return { sides:[pack('YES',p,'yes'),pack('NO',no,'no')],yesIsHome:null,line:line==null?null:line,playerPropIdentityValid:false };
+    }
+    const lineLabel = Number.isInteger(line) ? String(line) : String(line);
+    const yesOver = pp.preferOver !== false;
+    const yesLabel = player + (yesOver ? ' Over ' : ' Under ') + lineLabel + ' ' + stat;
+    const noLabel = player + (yesOver ? ' Under ' : ' Over ') + lineLabel + ' ' + stat;
+    return { sides:[pack(yesLabel,p,'yes'),pack(noLabel,no,'no')],yesIsHome:null,line,playerPropIdentityValid:true };
+  }
+
   // Resolve team names: matchup home/away > title parse
   let homeName = matchup && matchup.homeName;
   let awayName = matchup && matchup.awayName;
