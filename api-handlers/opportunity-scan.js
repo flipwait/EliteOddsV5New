@@ -28,13 +28,30 @@ async function oddsEvents(sport,key){
  if(!r.ok){const e=new Error(`The Odds API ${sport.toUpperCase()} returned HTTP ${r.status}`);e.status=r.status;throw e;}
  const d=await r.json();return Array.isArray(d)?d:[];
 }
-async function eventPropOdds(sport,eventId,key){
- const markets=['team_totals','alternate_spreads','alternate_totals',...(PROP_MARKETS[sport]||[])];
+function availableMarketKeys(data){
+ const keys=new Set();
+ for(const book of (data&&Array.isArray(data.bookmakers)?data.bookmakers:[])){
+  for(const market of (Array.isArray(book.markets)?book.markets:[])) if(market&&market.key) keys.add(String(market.key));
+ }
+ // Some provider responses expose a flattened markets array.
+ for(const market of (data&&Array.isArray(data.markets)?data.markets:[])) if(market&&market.key) keys.add(String(market.key));
+ return [...keys];
+}
+async function eventMarketAvailability(sport,eventId,key){
+ const u=new URL(`https://api.the-odds-api.com/v4/sports/${SPORTS[sport]}/events/${encodeURIComponent(eventId)}/markets`);
+ u.searchParams.set('regions','us');u.searchParams.set('dateFormat','iso');
+ const r=await fetch(u,{headers:{Accept:'application/json','x-api-key':key},signal:AbortSignal.timeout(12000)});
+ if(!r.ok){const e=new Error(`The Odds API ${sport.toUpperCase()} event-market discovery returned HTTP ${r.status}`);e.status=r.status;throw e;}
+ return availableMarketKeys(await r.json());
+}
+async function eventPropOdds(sport,eventId,key,markets){
+ const wanted=[...new Set((markets||[]).filter(Boolean))];
+ if(!wanted.length)return {bookmakers:[]};
  const u=new URL(`https://api.the-odds-api.com/v4/sports/${SPORTS[sport]}/events/${encodeURIComponent(eventId)}/odds`);
- u.searchParams.set('regions','us');u.searchParams.set('markets',markets.join(','));u.searchParams.set('oddsFormat','american');u.searchParams.set('dateFormat','iso');
+ u.searchParams.set('regions','us');u.searchParams.set('markets',wanted.join(','));u.searchParams.set('oddsFormat','american');u.searchParams.set('dateFormat','iso');
  const r=await fetch(u,{headers:{Accept:'application/json','x-api-key':key},signal:AbortSignal.timeout(15000)});
- if(!r.ok){const e=new Error(`The Odds API ${sport.toUpperCase()} player props returned HTTP ${r.status}`);e.status=r.status;throw e;}
- const d=await r.json();return d&&Array.isArray(d.bookmakers)?d:[];
+ if(!r.ok){let body='';try{body=await r.text();}catch(_){} const e=new Error(`The Odds API ${sport.toUpperCase()} event odds returned HTTP ${r.status}${body?`: ${body.slice(0,240)}`:''}`);e.status=r.status;throw e;}
+ const d=await r.json();return d&&Array.isArray(d.bookmakers)?d:{bookmakers:[]};
 }
 module.exports=async function(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -168,46 +185,65 @@ module.exports=async function(req,res){
     }
     if(modelProb==null)summary.modelCoverage.marketOnlyReview++;else if(['nba','nfl','nhl'].includes(s))summary.modelCoverage.espnFormBacked++;else summary.modelCoverage.providerBacked++;
    }
-   // Event-level player-prop requests are bounded to three upcoming events per sport
-   // to protect the Odds API quota. Unsupported college prop markets are reported explicitly.
-   const propEligible=events.filter(ev=>ev.id && (!Number.isFinite(Date.parse(ev.commence_time||'')) || Date.parse(ev.commence_time)>Date.now())).slice(0,3);
-   if(!(PROP_MARKETS[s]||[]).length){summary.marketDiagnostics.push({sport:s,market:'player_props',status:'NOT_AVAILABLE_FOR_PROVIDER',detail:'The configured Odds API player-prop market list is not enabled for this college sport.'});}
+   // Event-market discovery is quota-free. Query only keys actually listed by books
+   // for the event, and keep player props separate from alternate-line requests so
+   // an unsupported alternate market cannot suppress all player props.
+   const propEligible=events.filter(ev=>ev.id && (!Number.isFinite(Date.parse(ev.commence_time||'')) || Date.parse(ev.commence_time)>Date.now())).sort((a,b)=>Date.parse(a.commence_time||'')-Date.parse(b.commence_time||'')).slice(0,3);
+   if(!(PROP_MARKETS[s]||[]).length){summary.marketDiagnostics.push({sport:s,market:'player_props',status:'NOT_CONFIGURED_FOR_SPORT',detail:'This release has no configured player-prop market keys for this college sport; no player props are requested or fabricated.'});}
    for(const ev of propEligible){
+    const eventName=`${ev.away_team} at ${ev.home_team}`;
+    let listedKeys=[];
+    try{listedKeys=await eventMarketAvailability(s,ev.id,key);}
+    catch(discoveryError){summary.marketDiagnostics.push({sport:s,event:eventName,market:'player_props',status:'EVENT_MARKET_DISCOVERY_FAILED',detail:discoveryError.message});}
+    const availableProps=listedKeys.filter(k=>(PROP_MARKETS[s]||[]).includes(k));
+    const alternateKeys=listedKeys.filter(k=>['team_totals','alternate_spreads','alternate_totals','alternate_team_totals'].includes(k));
+    if(alternateKeys.length){
+     try{
+      const altEvent=await eventPropOdds(s,ev.id,key,alternateKeys);
+      for(const row of marketRows(altEvent).filter(x=>String(x.marketType).startsWith('alternate_')||x.marketType==='team_total'||x.marketType==='alternate_team_total')){
+       const label=row.description?`${row.description} ${row.selection}`:row.selection;const lineKey=String(row.point==null?'na':row.point).replace(/[^0-9.-]/g,'');const oppKey=`auto:${s}:${ev.id}:${row.marketType}:${lineKey}:${String(label).toLowerCase().replace(/[^a-z0-9]+/g,'-')}`;
+       const detail={marketOnly:true,modelStatus:'NOT_MODELLED',reason:'Alternate line discovered; no validated alternate-line probability model is active.',market:{provider:'The Odds API',key:row.marketKey,selection:row.selection,line:row.point,consensusImpliedProbability:row.marketProbability,bookmakerCount:row.bookmakerCount,latestUpdate:row.latest}};
+       await query(`INSERT INTO elite_opportunities(opportunity_key,sport,market_type,event_id,event_name,subject,selection,grade,score,model_probability,market_probability,edge_pp,market_price,smart_money,data_quality,source,status,explanation,expires_at) VALUES($1,$2,$3,$4,$5,$5,$6,'REVIEW',NULL,NULL,$7,NULL,$8,'UNKNOWN','market_only','The Odds API alternate-line discovery','review',$9::jsonb,$10) ON CONFLICT(opportunity_key) DO UPDATE SET market_probability=EXCLUDED.market_probability,market_price=EXCLUDED.market_price,explanation=EXCLUDED.explanation,expires_at=EXCLUDED.expires_at,updated_at=NOW()`,[oppKey,s,String(ev.id),row.marketType,eventName,label,row.marketProbability,row.marketPrice,JSON.stringify(detail),ev.commence_time||null]);
+       summary.opportunitiesSaved++;if(row.marketType.includes('spread'))summary.marketCoverage.spreads++;else if(row.marketType.includes('total')&&!row.marketType.includes('team'))summary.marketCoverage.totals++;else summary.marketCoverage.teamTotals++;
+      }
+     }catch(altErr){summary.marketDiagnostics.push({sport:s,event:eventName,market:'alternate_lines',status:'ALTERNATE_MARKET_REQUEST_FAILED',detail:altErr.message});}
+    }
+    if(!(PROP_MARKETS[s]||[]).length)continue;
+    if(!availableProps.length){
+     summary.marketDiagnostics.push({sport:s,event:eventName,market:'player_props',status:'NO_PLAYER_PROP_MARKETS_LISTED',detail:`No configured player-prop keys were listed by the provider for this event. Event market keys seen: ${listedKeys.filter(k=>k.startsWith('player_')).join(', ')||'none'}.`});
+     continue;
+    }
     try{
-     const propEvent=await eventPropOdds(s,ev.id,key);
-     for(const row of marketRows(propEvent).filter(x=>String(x.marketType).startsWith('alternate_')||x.marketType==='team_total')){const label=row.description?`${row.description} ${row.selection}`:row.selection;const lineKey=String(row.point==null?'na':row.point).replace(/[^0-9.-]/g,'');const oppKey=`auto:${s}:${ev.id}:${row.marketType}:${lineKey}:${String(label).toLowerCase().replace(/[^a-z0-9]+/g,'-')}`;const detail={marketOnly:true,modelStatus:'NOT_MODELLED',reason:'Alternate line discovered; no validated alternate-line probability model is active.',market:{provider:'The Odds API',key:row.marketKey,selection:row.selection,line:row.point,consensusImpliedProbability:row.marketProbability,bookmakerCount:row.bookmakerCount,latestUpdate:row.latest}};await query(`INSERT INTO elite_opportunities(opportunity_key,sport,market_type,event_id,event_name,subject,selection,grade,score,model_probability,market_probability,edge_pp,market_price,smart_money,data_quality,source,status,explanation,expires_at) VALUES($1,$2,$3,$4,$5,$5,$6,'REVIEW',NULL,NULL,$7,NULL,$8,'UNKNOWN','market_only','The Odds API alternate-line discovery','review',$9::jsonb,$10) ON CONFLICT(opportunity_key) DO UPDATE SET market_probability=EXCLUDED.market_probability,market_price=EXCLUDED.market_price,explanation=EXCLUDED.explanation,expires_at=EXCLUDED.expires_at,updated_at=NOW()`,[oppKey,s,String(ev.id),row.marketType,`${ev.away_team} at ${ev.home_team}`,label,row.marketProbability,row.marketPrice,JSON.stringify(detail),ev.commence_time||null]);summary.opportunitiesSaved++;if(row.marketType==='team_total')summary.marketCoverage.teamTotals++;else summary.marketCoverage.spreads++;}
+     const propEvent=await eventPropOdds(s,ev.id,key,availableProps);
      const raw=propOutcomes(propEvent);const props=aggregateProps(raw);
-     if(!props.length)summary.marketDiagnostics.push({sport:s,event:`${ev.away_team} at ${ev.home_team}`,market:'player_props',status:'NO_PLAYER_PROP_MARKETS_RETURNED',detail:'Provider returned no supported player-prop outcomes for this event.'});
+     if(!props.length){summary.marketDiagnostics.push({sport:s,event:eventName,market:'player_props',status:'PLAYER_PROP_KEYS_RETURNED_NO_OUTCOMES',detail:`Provider listed ${availableProps.join(', ')} but returned no parseable two-sided player outcomes.`});continue;}
      for(const prop of props){
       const propType=({player_points:'player_pts',player_rebounds:'player_reb',player_assists:'player_ast',player_threes:'player_threes',player_blocks:'player_blocks',player_steals:'player_steals',player_turnovers:'player_to',player_pass_yds:'player_pass_yds',player_rush_yds:'player_rush_yds',player_reception_yds:'player_rec_yds',player_receptions:'player_receptions',player_pass_tds:'player_atd',player_anytime_td:'player_atd',player_goals:'player_goals',player_shots_on_goal:'player_shots',player_total_saves:'player_saves',player_blocked_shots:'player_blocks'})[prop.marketKey]||prop.marketKey;
-      const card={title:`${prop.player} ${prop.side} ${prop.line}`,question:`${prop.player} ${prop.side} ${prop.line}`,marketType:propType,league:s,line:prop.line,eventTitle:`${ev.away_team} at ${ev.home_team}`,startTime:ev.commence_time};
+      const card={title:`${prop.player} ${prop.side} ${prop.line}`,question:`${prop.player} ${prop.side} ${prop.line}`,marketType:propType,league:s,line:prop.line,eventTitle:eventName,startTime:ev.commence_time};
       await enrichOneGame(card,s);
       const projected=card.playerProp&&card.playerProp.ok&&Number.isFinite(Number(card.playerProp.projection));
-      const side=String(prop.side).toLowerCase();
-      const direction=/over|yes/.test(side)?'over':/under|no/.test(side)?'under':null;
-      const modelPick=projected&&direction? (direction==='over'?'projection_over':'projection_under'):null;
+      const side=String(prop.side).toLowerCase();const direction=/over|yes/.test(side)?'over':/under|no/.test(side)?'under':null;
       const diff=projected&&direction?Number((direction==='over'?card.playerProp.projection-prop.line:prop.line-card.playerProp.projection).toFixed(2)):null;
-      const marketProb=noVigPropProbability(raw,prop);
-      const values=Array.isArray(card.playerProp?.recentValues)?card.playerProp.recentValues:[];
-      const isOver=/over|yes/i.test(prop.side);
-      const usable=values.filter(v=>Number(v)!==Number(prop.line));
+      const marketProb=noVigPropProbability(raw,prop);const values=Array.isArray(card.playerProp?.recentValues)?card.playerProp.recentValues:[];
+      const isOver=/over|yes/i.test(prop.side);const usable=values.filter(v=>Number(v)!==Number(prop.line));
       const wins=usable.filter(v=>isOver?Number(v)>Number(prop.line):Number(v)<Number(prop.line)).length;
       const modelProb=projected&&usable.length>=5?Number(((wins+1)/(usable.length+2)).toFixed(4)):null;
       const edgePp=modelProb!=null&&marketProb!=null?Number(((modelProb-marketProb)*100).toFixed(2)):null;
       const decimalOdds=Number(prop.price)>0?1+Number(prop.price)/100:1+100/Math.abs(Number(prop.price));
       const evPct=modelProb!=null&&Number.isFinite(decimalOdds)?Number(((modelProb*decimalOdds-1)*100).toFixed(2)):null;
       const idKey=`auto:${s}:${ev.id}:player_prop:${prop.marketKey}:${prop.player.toLowerCase().replace(/[^a-z0-9]+/g,'-')}:${prop.line}:${direction||side}`;
-      const detail={marketOnly:modelProb==null,modelStatus:modelProb!=null?'UNVALIDATED_EMPIRICAL_LAST20':projected?'PROJECTION_ONLY_INSUFFICIENT_SAMPLE':'PLAYER_PROJECTION_UNAVAILABLE',reason:modelProb!=null?'Unvalidated empirical last-20 game hit rate with Laplace smoothing. This is a baseline, not a calibrated or independently validated player-prop model.':projected?'Projection available but fewer than five non-push game-log results; no probability or edge is published.':'No trustworthy player projection was available; no pick is generated.',player:{name:prop.player,projection:projected?card.playerProp.projection:null,line:prop.line,marketSide:prop.side,projectionSource:card.playerProp?.source||null,sampleN:card.playerProp?.sampleN||0,recentValues:values,last5:card.playerProp?.L5||null,last10:card.playerProp?.L10||null,season:card.playerProp?.season||null,minutesAverage:card.playerProp?.minutesAvg??null,role:card.playerProp?.role||null,restDays:card.playerProp?.restDays??null,statKeys:card.playerProp?.statKeys||null,projectionDifference:diff,provider:'ESPN public site API (unofficial)'},market:{provider:'The Odds API',key:prop.marketKey,side:prop.side,americanPrice:prop.price,noVigProbability:marketProb,bookmakerCount:prop.bookmakerCount,latestUpdate:prop.updatedAt},model:{name:'eliteodds-player-prop-last20-empirical-v1',probability:modelProb,edgePp,expectedValuePct:evPct,method:'Laplace-smoothed empirical frequency from up to 20 recent ESPN game-log results; pushes excluded',sampleN:usable.length,validated:false},event:{id:String(ev.id),name:`${ev.away_team} at ${ev.home_team}`,start:ev.commence_time},modelPick:edgePp!=null&&edgePp>0?direction:null};
-      await query(`INSERT INTO elite_opportunities(opportunity_key,sport,market_type,event_id,event_name,subject,selection,grade,score,model_probability,market_probability,edge_pp,market_price,smart_money,data_quality,source,status,explanation,expires_at) VALUES($1,$2,'player_prop',$3,$4,$5,$6,'REVIEW',NULL,$7,$8,$9,$10,'UNKNOWN',$11,'The Odds API + ESPN player game log','review',$12::jsonb,$13) ON CONFLICT(opportunity_key) DO UPDATE SET market_probability=EXCLUDED.market_probability,market_price=EXCLUDED.market_price,data_quality=EXCLUDED.data_quality,explanation=EXCLUDED.explanation,expires_at=EXCLUDED.expires_at,updated_at=NOW()`,[idKey,s,String(ev.id),`${ev.away_team} at ${ev.home_team}`,prop.player,`${prop.side} ${prop.line}`,modelProb,marketProb,edgePp,prop.price,modelProb!=null?'partial':'market_only',JSON.stringify(detail),ev.commence_time||null]);
+      const detail={marketOnly:modelProb==null,modelStatus:modelProb!=null?'UNVALIDATED_EMPIRICAL_LAST20':projected?'PROJECTION_ONLY_INSUFFICIENT_SAMPLE':'PLAYER_PROJECTION_UNAVAILABLE',reason:modelProb!=null?'Unvalidated empirical last-20 game hit rate with Laplace smoothing. This is a baseline, not a calibrated or independently validated player-prop model.':projected?'Projection available but fewer than five non-push game-log results; no probability or edge is published.':'No trustworthy player projection was available; no pick is generated.',player:{name:prop.player,projection:projected?card.playerProp.projection:null,line:prop.line,marketSide:prop.side,projectionSource:card.playerProp?.source||null,sampleN:card.playerProp?.sampleN||0,recentValues:values,last5:card.playerProp?.L5||null,last10:card.playerProp?.L10||null,season:card.playerProp?.season||null,minutesAverage:card.playerProp?.minutesAvg??null,role:card.playerProp?.role||null,restDays:card.playerProp?.restDays??null,statKeys:card.playerProp?.statKeys||null,projectionDifference:diff,provider:'ESPN public site API (unofficial)'},market:{provider:'The Odds API',key:prop.marketKey,side:prop.side,americanPrice:prop.price,noVigProbability:marketProb,bookmakerCount:prop.bookmakerCount,latestUpdate:prop.updatedAt},model:{name:'eliteodds-player-prop-last20-empirical-v1',probability:modelProb,edgePp,expectedValuePct:evPct,method:'Laplace-smoothed empirical frequency from up to 20 recent ESPN game-log results; pushes excluded',sampleN:usable.length,validated:false},event:{id:String(ev.id),name:eventName,start:ev.commence_time},modelPick:edgePp!=null&&edgePp>0?direction:null};
+      await query(`INSERT INTO elite_opportunities(opportunity_key,sport,market_type,event_id,event_name,subject,selection,grade,score,model_probability,market_probability,edge_pp,market_price,smart_money,data_quality,source,status,explanation,expires_at) VALUES($1,$2,'player_prop',$3,$4,$5,$6,'REVIEW',NULL,$7,$8,$9,$10,'UNKNOWN',$11,'The Odds API + ESPN player game log','review',$12::jsonb,$13) ON CONFLICT(opportunity_key) DO UPDATE SET model_probability=EXCLUDED.model_probability,market_probability=EXCLUDED.market_probability,edge_pp=EXCLUDED.edge_pp,market_price=EXCLUDED.market_price,data_quality=EXCLUDED.data_quality,explanation=EXCLUDED.explanation,expires_at=EXCLUDED.expires_at,updated_at=NOW()`,[idKey,s,String(ev.id),eventName,prop.player,`${prop.side} ${prop.line}`,modelProb,marketProb,edgePp,prop.price,modelProb!=null?'partial':'market_only',JSON.stringify(detail),ev.commence_time||null]);
       summary.opportunitiesSaved++;summary.marketCoverage.playerProps++;if(modelProb!=null)summary.marketCoverage.playerPropProjected++;else summary.marketCoverage.playerPropUnmodelled++;
      }
-    }catch(propErr){summary.marketDiagnostics.push({sport:s,event:`${ev.away_team} at ${ev.home_team}`,market:'player_props',status:'PROVIDER_UNAVAILABLE_OR_UNSUPPORTED',detail:propErr.message});}
+    }catch(propErr){summary.marketDiagnostics.push({sport:s,event:eventName,market:'player_props',status:'PLAYER_PROP_REQUEST_FAILED',detail:propErr.message});}
    }
   }
   if(user){try{await query(`INSERT INTO eo_scan_runs(user_id,mode,sports,events_checked,opportunities_saved,warnings,completed_at) VALUES($1,'manual',$2,$3,$4,$5::jsonb,NOW())`,[user.id,selected,summary.eventsChecked,summary.opportunitiesSaved,JSON.stringify(summary.warnings)]);}catch(e){summary.warnings.push(`Scan results were saved, but scan-audit logging failed: ${e.message}. Check that migration 008_opportunity_automation_audit.sql has been run once.`);}}
-  return res.status(200).json({ok:true,mode:'manual',startedAt:now.toISOString(),completedAt:new Date().toISOString(),...summary,note:'Scanned upcoming sportsbook moneylines plus discovered spreads, totals and team totals. Player props are requested for up to three events per sport; available ESPN player game logs produce unvalidated empirical last-20 probabilities with no grade unlock; insufficient samples remain projection-only REVIEW. Markets without a model remain market-only REVIEW. NBA/NFL/NHL use ESPN team-form data only after both team identities are matched and venue is verified either by a shared ESPN schedule event or by the Odds API event explicit home_team/away_team fields. ESPN is unofficial. Failed checks are recorded per event in modelDiagnostics and in each opportunity explanation. ESPN is unofficial and classified partial. CBB/CFB use their college data adapters. Every generated item remains REVIEW because baselines are not independently validated. No bets were placed.'});
+  return res.status(200).json({ok:true,mode:'manual',startedAt:now.toISOString(),completedAt:new Date().toISOString(),...summary,note:'Scanned upcoming sportsbook moneylines plus discovered spreads, totals and team totals. For up to three nearest upcoming events per sport, the scanner first uses The Odds API quota-free event-markets endpoint, then requests only player-prop market keys actually listed by bookmakers. Available ESPN player game logs produce unvalidated empirical last-20 probabilities with no grade unlock; insufficient samples remain projection-only REVIEW. Markets without a model remain market-only REVIEW. NBA/NFL/NHL use ESPN team-form data only after both team identities are matched and venue is verified either by a shared ESPN schedule event or by the Odds API event explicit home_team/away_team fields. ESPN is unofficial. Failed checks are recorded per event in modelDiagnostics and in each opportunity explanation. ESPN is unofficial and classified partial. CBB/CFB use their college data adapters. Every generated item remains REVIEW because baselines are not independently validated. No bets were placed.'});
  }catch(e){return res.status(503).json({ok:false,error:'Opportunity scan could not complete.',detail:e.message,partial:summary});}
 };
 
 module.exports.eventMarket=eventMarket;
 module.exports.median=median;
+module.exports.availableMarketKeys=availableMarketKeys;
