@@ -16,3 +16,12 @@ function walk(dir) {
 }
 walk(root);
 process.stdout.write(`Syntax OK: ${count} JavaScript files\\n`);
+
+// Vercel must have one API function entry point so route handlers remain bundled safely.
+const apiDir = path.join(root, 'api');
+const staleApi = fs.existsSync(apiDir) ? fs.readdirSync(apiDir).filter(name => name.endsWith('.js') && name !== 'index.js') : [];
+if (staleApi.length) {
+  console.error('Vercel API layout check failed. Remove obsolete standalone API functions from /api: ' + staleApi.join(', '));
+  process.exit(1);
+}
+console.log('Vercel API layout check passed: api/index.js is the sole API function entry point.');
